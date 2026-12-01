@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/andsigno82/gmail-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/andsigno82/gmail-tui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/andreasignorile)
 
 🌐 **[Landing page](https://andsigno82.github.io/gmail-tui/)** — screenshots, themes showcase
 
@@ -279,6 +280,11 @@ golangci-lint run ./...
 ```
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). A manual smoke checklist for release testing lives in [docs/smoke-checklist.md](docs/smoke-checklist.md).
+
+## Support
+
+gmail-tui is free and open source. If it saves you time, you can
+[buy me a coffee on Ko-fi](https://ko-fi.com/andreasignorile).
 
 ## License
 
