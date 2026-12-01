@@ -4,12 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gmail-tui — a Gmail client for your terminal</title>
-<meta name="description" content="gmail-tui: inbox, threads, search, compose with attachments and 12 themes — a Gmail client for your terminal, built with Charm.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23282a36'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%23ff79c6'/%3E%3Crect x='5' y='4' width='9' height='2' fill='%23bd93f9'/%3E%3Crect x='2' y='8' width='9' height='2' fill='%23bd93f9'/%3E%3Crect x='12' y='8' width='2' height='2' fill='%23ff79c6'/%3E%3Crect x='2' y='12' width='12' height='2' fill='%2344475a'/%3E%3C/svg%3E">
+<meta name="description" content="gmail-tui: Gmail conversations, search, compose in Markdown with undo send, labels, 12 themes and an MCP server for AI agents — a Gmail client for your terminal, built with Charm.">
+<link rel="canonical" href="https://andsigno82.github.io/gmail-tui/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="gmail-tui — a Gmail client for your terminal">
+<meta property="og:description" content="Gmail conversations, search, compose in Markdown with undo send, labels, 12 themes and an MCP server for AI agents. No Google Cloud project, no OAuth: just an App Password.">
+<meta property="og:url" content="https://andsigno82.github.io/gmail-tui/">
+<meta property="og:image" content="https://andsigno82.github.io/gmail-tui/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="gmail-tui — a Gmail client for your terminal">
+<meta name="twitter:description" content="Gmail conversations, search, compose in Markdown with undo send, labels, 12 themes and an MCP server for AI agents.">
+<meta name="twitter:image" content="https://andsigno82.github.io/gmail-tui/social-preview.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <!--
   gmail-tui landing page — single self-contained file (inline CSS, no framework).
   Deployed on GitHub Pages from site/ (see .github/workflows/pages.yml); the
-  artifact root is site/, so demo.gif is referenced relatively.
+  artifact root is site/, so demo.gif and the images are referenced relatively.
   NOTE: site/demo.gif is a deliberate copy of docs/demo.gif (the tape regenerates
   docs/; this copy exists so the page is self-contained). Keep both in sync or
   re-copy after running `vhs docs/demo.tape`.
@@ -35,7 +47,7 @@
   }
   .container { max-width: 900px; margin: 0 auto; padding: 0 1.25rem; }
   section { padding: 2.5rem 0; }
-  h1 { font-size: 3rem; margin: 0 0 .5rem; letter-spacing: -0.02em; }
+  h1 { font-size: 3rem; margin: 0; letter-spacing: -0.02em; }
   h1 .accent { color: var(--accent); }
   h2 {
     color: var(--primary);
@@ -48,11 +60,22 @@
   a:hover { color: var(--accent); text-decoration: underline; }
   code { font-family: var(--mono); font-size: .9em; background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .1em .35em; }
 
+  /* nav */
+  nav.top {
+    display: flex; align-items: center; gap: 1.5rem;
+    padding: .9rem 0 0; font-family: var(--mono); font-size: .85rem;
+  }
+  nav.top .brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--fg); }
+  nav.top .brand img { width: 26px; height: 26px; border-radius: 6px; }
+  nav.top .spacer { flex: 1; }
+  nav.top a:hover { text-decoration: none; }
+
   /* hero */
-  .hero { text-align: center; padding: 3.5rem 0 2.5rem; }
-  .tagline { font-size: 1.3rem; color: var(--fg); margin: 0 0 .5rem; }
+  .hero { text-align: center; padding: 3rem 0 2.5rem; }
+  .hero .logo { width: 110px; height: 110px; margin-bottom: 1.2rem; filter: drop-shadow(0 6px 18px rgba(0,0,0,.4)); }
+  .tagline { font-size: 1.3rem; color: var(--fg); margin: .5rem 0 .5rem; }
   .hero p.sub { color: var(--muted); max-width: 640px; margin: 0 auto 1.75rem; }
-  .hero img {
+  .hero img.demo {
     max-width: 100%; width: 720px; height: auto;
     border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 8px 30px rgba(0,0,0,.45);
@@ -77,6 +100,18 @@
   }
   .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--accent); }
   .card p { margin: 0; color: var(--fg); font-size: .95rem; }
+
+  /* mcp */
+  .mcp-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+  .mcp-grid > div { flex: 1 1 300px; }
+  .mcp-grid ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+  .mcp-grid li { margin: .15rem 0; }
+  pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1rem 1.25rem; font-family: var(--mono); font-size: .85rem;
+    overflow-x: auto; margin: 0;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
 
   /* themes showcase — hex values generated from internal/theme/themes/*.toml at v0.1.0 */
   .themes { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -125,16 +160,29 @@
 </head>
 <body>
 
-<header class="hero">
+<div class="container">
+  <nav class="top">
+    <a class="brand" href="#top"><img src="logo.svg" alt="gmail-tui logo">gmail-tui</a>
+    <span class="spacer"></span>
+    <a href="#features">Features</a>
+    <a href="#mcp">MCP</a>
+    <a href="#themes">Themes</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#keymap">Keymap</a>
+  </nav>
+</div>
+
+<header class="hero" id="top">
   <div class="container">
+    <img class="logo" src="logo.svg" alt="gmail-tui logo — terminal rows with unread markers">
     <h1>gmail<span class="accent">-</span>tui</h1>
     <p class="tagline">A Gmail client for your terminal — built with Charm.</p>
-    <p class="sub">Inbox, threads, search, compose/reply/forward with attachments, labels, themes and IMAP IDLE push — no Google Cloud project, no OAuth: just an App Password.</p>
+    <p class="sub">Gmail conversations, search, compose in Markdown with undo send, labels, themes and IMAP IDLE push — no Google Cloud project, no OAuth: just an App Password.</p>
     <a class="btn solid" href="#quickstart">Get started</a>
     <a class="btn ghost" href="https://github.com/andsigno82/gmail-tui">GitHub</a>
     <br>
     <!-- copy of docs/demo.gif (duplicated on purpose so site/ is self-contained) -->
-    <img src="demo.gif" alt="gmail-tui terminal demo" width="720">
+    <img class="demo" src="demo.gif" alt="gmail-tui terminal demo: first-run wizard, conversation list, rich HTML rendering, live theme switch, compose with undo send" width="720">
   </div>
 </header>
 
@@ -144,32 +192,61 @@
     <h2>Features</h2>
     <div class="cards">
       <div class="card">
-        <h3>Inbox &amp; threads</h3>
-        <p>Threaded inbox with IMAP IDLE push — new mail appears without polling. Open a thread and read message by message.</p>
+        <h3>Gmail conversations</h3>
+        <p>One row per thread: participants, message count, unread state and label chips. The thread view shows the whole conversation in date order — your replies included. IMAP IDLE push: new mail appears without polling.</p>
       </div>
       <div class="card">
-        <h3>Compose, reply, forward</h3>
-        <p>Markdown composer with Tab field navigation and a send confirmation, adapted from charmbracelet/pop. Markdown goes out as formatted HTML, with a plain-text part.</p>
+        <h3>Rich rendering</h3>
+        <p>HTML mail is drawn as blocks: buttons with their destination host, tables, quotes, lists, attachment chips. A link whose text shows another domain is marked ⚠ and asks before opening.</p>
       </div>
       <div class="card">
-        <h3>Search</h3>
-        <p>Gmail-style search: <code>from:x is:unread label:Work has:attachment</code> — plain words match text.</p>
+        <h3>Compose in Markdown</h3>
+        <p>Markdown goes out as formatted HTML with a plain-text part. Reply, forward, Cc/Bcc, attachments, address completion from your local address book.</p>
       </div>
       <div class="card">
-        <h3>Labels, archive &amp; stars</h3>
-        <p>Apply or remove labels, archive, star and mark read/unread without leaving the keyboard.</p>
+        <h3>Undo send, drafts</h3>
+        <p>After confirming, the message waits 5 seconds in Drafts — <code>u</code> brings the composer back. <code>Esc</code> saves a draft and opening it resumes where you left off.</p>
       </div>
       <div class="card">
-        <h3>Attachments</h3>
-        <p>Attach files when composing, open HTML bodies in the browser, and save parts with <code>:save &lt;n&gt; [path]</code>.</p>
+        <h3>Bulk actions &amp; undo</h3>
+        <p><code>x</code>/<code>X</code> select rows, then archive, trash, star, mark or label them together. <code>u</code> undoes the last archive or trash for 10 seconds.</p>
       </div>
       <div class="card">
-        <h3>Two-column reading</h3>
-        <p>Optional list-and-preview layout from 120 columns. <code>,</code> opens the settings menu: layout, theme, mark-as-read, name and signature.</p>
+        <h3>Gmail search</h3>
+        <p>The query goes verbatim to Gmail: <code>older_than:7d in:inbox -label:Work from:x has:attachment</code> — the full Gmail syntax works.</p>
       </div>
       <div class="card">
-        <h3>12 themes</h3>
-        <p>Embedded themes switchable at runtime with <code>:theme &lt;name&gt;</code> — instant preview, persisted to config.</p>
+        <h3>Instant startup</h3>
+        <p>A local cache with snapshots shows the list at once — read-only until Gmail confirms it — and keeps the last 200 opened messages. Desktop notifications run your own command on new mail.</p>
+      </div>
+      <div class="card">
+        <h3>Labels, folders, themes</h3>
+        <p>Folder tree with nested labels and unread counts, a label panel with mixed-state checks, two-column layout from 120 columns, 12 themes with live preview and WCAG AA contrast.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <h2>MCP server for AI agents</h2>
+    <div class="mcp-grid">
+      <div>
+        <p style="margin-top: 0;"><code>gmail-tui mcp</code> serves your mailbox over stdio with the Model Context Protocol — point your agent at it and it can read your mail. Read-only by design: no tool sends, drafts, labels or deletes anything, and every result wraps the email content in untrusted-content markers.</p>
+        <ul>
+          <li><code>list_folders</code> — folders and labels</li>
+          <li><code>list_recent</code> — paged, one row per conversation</li>
+          <li><code>search_messages</code> — Gmail query syntax</li>
+          <li><code>read_message</code> / <code>read_thread</code></li>
+        </ul>
+      </div>
+      <div>
+<pre><code>{
+  "mcpServers": {
+    "gmail": {
+      "command": "gmail-tui",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
       </div>
     </div>
   </section>
@@ -209,30 +286,35 @@
   <section id="quickstart">
     <h2>Quickstart</h2>
     <div class="term">
-      <div class="line"><span class="prompt">$</span><span class="cmd">brew install andsigno82/gmail-tui/gmail-tui</span> <span class="comment"># or: go install github.com/andsigno82/gmail-tui/cmd/gmail-tui@latest</span></div>
+      <div class="line"><span class="prompt">$</span><span class="cmd">brew install andsigno82/gmail-tui/gmail-tui</span> <span class="comment"># Homebrew tap</span></div>
+      <div class="line"><span class="prompt">$</span><span class="cmd">npm install -g gmail-tui</span> <span class="comment"># or: npx gmail-tui</span></div>
+      <div class="line"><span class="prompt">$</span><span class="cmd">go install github.com/andsigno82/gmail-tui/cmd/gmail-tui@latest</span></div>
       <div class="line"><span class="prompt">$</span><span class="cmd">gmail-tui login</span> <span class="comment"># first-run wizard — App Password stored in the system keychain</span></div>
-      <div class="line"><span class="prompt">$</span><span class="cmd">gmail-tui</span> <span class="comment"># or: export GMAIL_APP_PASSWORD=xxxx first</span></div>
+      <div class="line"><span class="prompt">$</span><span class="cmd">gmail-tui</span> <span class="comment"># without credentials: demo mode with seeded mail</span></div>
     </div>
-    <p style="color: var(--muted);">Requires a Gmail account with 2-Step Verification and an <a href="https://myaccount.google.com/apppasswords">App Password</a> — regular passwords do not work with IMAP/SMTP. See the <a href="https://github.com/andsigno82/gmail-tui#readme">full README</a>.</p>
+    <p style="color: var(--muted);">Requires a Gmail account with 2-Step Verification and an <a href="https://myaccount.google.com/apppasswords">App Password</a> — regular passwords do not work with IMAP/SMTP. Binaries for Linux, macOS and Windows are on the <a href="https://github.com/andsigno82/gmail-tui/releases">releases page</a>. See the <a href="https://github.com/andsigno82/gmail-tui#readme">full README</a>.</p>
   </section>
 
   <section id="keymap">
     <h2>Keymap</h2>
     <table class="keymap">
       <tr><th>Key</th><th>Action</th></tr>
-      <tr><td>j / k, &uarr; / &darr;</td><td>move cursor (list) / scroll (thread)</td></tr>
-      <tr><td>Enter</td><td>open selected message</td></tr>
+      <tr><td>j / k, &uarr; / &darr;</td><td>move cursor (list) / previous–next message (conversation) / scroll</td></tr>
+      <tr><td>Enter</td><td>open conversation — in a conversation, expand or collapse the selected message</td></tr>
       <tr><td>Tab</td><td>two-column layout: move focus between list and preview</td></tr>
       <tr><td>Esc / q, Ctrl+C</td><td>back / quit (Ctrl+C quits from anywhere)</td></tr>
-      <tr><td>/</td><td>search — <code>from:x is:unread label:Work has:attachment</code></td></tr>
+      <tr><td>/</td><td>search — the full Gmail syntax on Gmail accounts</td></tr>
       <tr><td>r / f / c</td><td>reply / forward / compose new</td></tr>
-      <tr><td>a / s</td><td>archive (Inbox only) / star on-off</td></tr>
-      <tr><td>m / #</td><td>folders and labels picker / move to trash (confirm with s)</td></tr>
-      <tr><td>l / v</td><td>apply-remove label / mark read-unread</td></tr>
+      <tr><td>x / X</td><td>mark row for multi-selection / select all loaded rows</td></tr>
+      <tr><td>a / s / v</td><td>archive (Inbox only) / star on-off / mark read-unread — on the whole selection</td></tr>
+      <tr><td># / u</td><td>move to trash (confirm with s) / undo archive, trash or send</td></tr>
+      <tr><td>m / l</td><td>folder and label tree with unread counts / label panel</td></tr>
+      <tr><td>o</td><td>open the HTML body in the browser</td></tr>
+      <tr><td>:</td><td>commands — <code>:save &lt;n&gt; [path]</code>, <code>:open &lt;n&gt;</code>, <code>:theme &lt;name&gt;</code></td></tr>
       <tr><td>,</td><td>settings: theme, layout, mark-as-read, name, signature</td></tr>
       <tr><td>?</td><td>full help overlay</td></tr>
     </table>
-    <p style="color: var(--muted);">Mouse works too: wheel scrolls, click selects, double-click opens. <a href="https://github.com/andsigno82/gmail-tui#keymap">Full keymap in the README</a>.</p>
+    <p style="color: var(--muted);">Mouse works too: wheel scrolls, click selects, double-click opens, links open in the browser. Composer: <code>Tab</code> between fields, <code>Ctrl+E</code> Cc/Bcc, <code>Ctrl+S</code> send, <code>Esc</code> save to Drafts. <a href="https://github.com/andsigno82/gmail-tui#keymap">Full keymap in the README</a>.</p>
   </section>
 
 </main>
