@@ -1,9 +1,11 @@
+<p align="center"><img src="site/logo.svg" alt="gmail-tui logo" width="110"></p>
+
 # gmail-tui
 
 [![CI](https://github.com/andsigno82/gmail-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/andsigno82/gmail-tui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-🌐 **[Landing page](https://andsigno82.github.io/gmail-tui/)** — screenshots, themes showcase *(after the first push + Pages setup)*
+🌐 **[Landing page](https://andsigno82.github.io/gmail-tui/)** — screenshots, themes showcase
 
 Docs: [CHANGELOG](CHANGELOG.md) · [SECURITY](SECURITY.md) · [CONTRIBUTING](CONTRIBUTING.md)
 
@@ -24,7 +26,8 @@ Inbox, threads, search, compose/reply/forward with attachments, labels, themes a
 
 ```sh
 # 1. Install (any one of)
-brew install andsigno82/gmail-tui/gmail-tui                       # placeholder tap — created after the first release
+brew install andsigno82/gmail-tui/gmail-tui
+npm install -g gmail-tui                                          # or: npx gmail-tui
 go install github.com/andsigno82/gmail-tui/cmd/gmail-tui@latest
 git clone https://github.com/andsigno82/gmail-tui && cd gmail-tui && go build ./cmd/gmail-tui
 
