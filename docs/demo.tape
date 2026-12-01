@@ -5,6 +5,10 @@
 # Requires: vhs (brew install vhs), Go 1.26+. The tape never touches the real
 # config: it builds a throwaway binary and runs it with HOME pointed at a
 # dedicated directory ($HOME/.local/share/vhs-home), wiped on every run.
+#
+# Shows: first-run wizard → demo mode, conversation list with label chips and
+# unread counts, rich HTML rendering (button, ⚠ link), live theme switch,
+# compose with markdown, send confirmation and the undo-send toast.
 
 Output docs/demo.gif
 
@@ -23,7 +27,7 @@ Type "rm -rf $HOME/.local/share/vhs-home && mkdir -p $HOME/.local/share/vhs-home
 Enter
 Type "go build -o /tmp/gmail-tui-demo ./cmd/gmail-tui"
 Enter
-Sleep 5s
+Sleep 15s
 Type "export HOME=$HOME/.local/share/vhs-home"
 Enter
 Type "clear"
@@ -40,17 +44,21 @@ Sleep 3500ms
 
 # s skips the setup → demo mode with seeded mail and a banner.
 Type "s"
-Sleep 3000ms
+Sleep 3500ms
 
-# Browse the list a little (j/k).
+# Browse the conversation list: label chips, unread markers, relative dates.
 Type "j"
 Sleep 500ms
-Type "k"
+Type "j"
+Sleep 500ms
+Type "j"
+Sleep 500ms
+Type "j"
 Sleep 700ms
 
-# Enter opens the selected thread.
+# Enter opens the newsletter: rich HTML rendering — button box, ⚠ link, list.
 Enter
-Sleep 2600ms
+Sleep 4000ms
 
 # :theme switches theme at runtime (immediate preview, persisted).
 Type ":theme dracula"
@@ -58,23 +66,9 @@ Enter
 Sleep 2800ms
 
 Escape
-Sleep 800ms
+Sleep 1000ms
 
-# Second thread, with an attachment: save it with :save.
-Type "j"
-Sleep 300ms
-Type "j"
-Sleep 500ms
-Enter
-Sleep 1500ms
-Type ":save 1 /tmp/report-spese-q4.pdf"
-Enter
-Sleep 2600ms
-
-Escape
-Sleep 800ms
-
-# Compose a new message (c): To → Tab → Subject.
+# Compose a new message (c): To → Tab → Subject → Tab → markdown body.
 Type "c"
 Sleep 1500ms
 Type "ada@example.com"
@@ -83,13 +77,20 @@ Tab
 Sleep 300ms
 Type "Ciao da gmail-tui"
 Sleep 400ms
+Tab
+Sleep 300ms
+Type "**Markdown** in uscita"
+Sleep 500ms
 
-# Ctrl+S asks for confirmation, s sends.
+# Ctrl+S asks for confirmation, s sends: the undo-send toast appears.
 Ctrl+S
-Sleep 2200ms
+Sleep 2000ms
 Type "s"
 Sleep 3000ms
 
+# The message sits in Drafts for 5 seconds: u would bring the composer back.
+Sleep 4000ms
+
 # Back in the inbox: quit.
 Type "q"
-Sleep 2000ms
+Sleep 1500ms
