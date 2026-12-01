@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - **Important folder** — `[Gmail]/Important` (`\Important`) is listed with the special folders, right after Inbox, as "Importanti". Before, it appeared nested under a "[Gmail]" branch among the labels.
@@ -41,6 +43,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Demo** — seeded Sent folder and a `Work` label.
 - **`doctor` IMAP check** — with an address and a password (env or keychain), `doctor` connects and checks that the server announces MOVE, UIDPLUS, SPECIAL-USE and LIST-EXTENDED.
 - **Internationalized domains** — recipient domains are converted to punycode before sending.
+
+- **Distribution** — Homebrew cask (`brew install andsigno82/gmail-tui/gmail-tui`, tap repo `andsigno82/homebrew-gmail-tui`) and npm packages (`npm install -g gmail-tui` or `npx gmail-tui`): a shim package plus one binary package per platform (`os`/`cpu` constrained `optionalDependencies`, the esbuild/biome model), published by the release workflow.
 
 ### Changed
 
@@ -100,5 +104,6 @@ Initial release: a complete terminal Gmail client built on the Charm stack — I
 - **Credentials never in config or logs** — the App Password lives only in the system keychain or the `GMAIL_APP_PASSWORD` env var; it is never written to `config.toml` and never logged, and keychain-related errors are masked so the secret cannot leak through them.
 - **Encrypted transport only** — IMAP over implicit TLS (`imap.gmail.com:993`) and SMTP over STARTTLS (`smtp.gmail.com:587`), the fixed Gmail preset.
 
-[Unreleased]: https://github.com/andsigno82/gmail-tui/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/andsigno82/gmail-tui/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/andsigno82/gmail-tui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/andsigno82/gmail-tui/releases/tag/v0.1.0
