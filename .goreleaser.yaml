@@ -51,24 +51,27 @@ changelog:
       - "^refactor:"
       - "^style:"
 
-# Homebrew tap — COMMENTED OUT until the tap repository exists.
-#
-# After the first push (repo/org decided), create a tap repo named
-# homebrew-gmail-tui under your account, then uncomment:
-#
-#   brew:
-#     tap:
-#       owner: andsigno82
-#       name: homebrew-gmail-tui
-#       # GITHUB_TOKEN cannot push outside the release repo: create a fine-grained
-#       # PAT with contents:write on the tap repo and add it as a repo secret.
-#       token: "{{ .Env.TAP_GITHUB_TOKEN }}"
-#     folder: Formula
-#     homepage: "https://github.com/andsigno82/gmail-tui"
-#     description: "A Gmail client for your terminal, built with Charm."
-#     license: MIT
-#
-# Users will then install with:  brew install andsigno82/gmail-tui/gmail-tui
+# Homebrew cask → github.com/andsigno82/homebrew-gmail-tui (Casks/gmail-tui.rb).
+# GITHUB_TOKEN cannot push outside the release repo: TAP_GITHUB_TOKEN is a
+# fine-grained PAT with contents:write on the tap repo only (repo secret).
+# Users install with:  brew install andsigno82/gmail-tui/gmail-tui
+homebrew_casks:
+  - repository:
+      owner: andsigno82
+      name: homebrew-gmail-tui
+      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    homepage: "https://github.com/andsigno82/gmail-tui"
+    description: "A Gmail client for your terminal, built with Charm."
+    # Unsigned binary: strip the quarantine xattr at install time or macOS
+    # reports the binary as "damaged" (goreleaser homebrew docs). Users who
+    # install from the tarball with curl never get the xattr in the first place.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gmail-tui"]
+          end
 
 release:
   footer: >-
