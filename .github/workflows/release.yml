@@ -33,6 +33,9 @@ jobs:
   npm:
     needs: release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # npm trusted publishing (OIDC) — no NPM_TOKEN needed
     steps:
       - uses: actions/checkout@v7
 
@@ -42,10 +45,11 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
-      # granular npm access token, publish on the gmail-tui* packages only
+      # npm trusted publishing: npm CLI >= 11.5.1 (node 24) detects the OIDC
+      # environment by itself. Requires the trusted-publisher configuration on
+      # each package on npmjs.com (user andsigno82, repo gmail-tui, workflow
+      # release.yml, action: npm publish).
       - run: ./scripts/npm-publish.sh --publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
