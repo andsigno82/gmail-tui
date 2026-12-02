@@ -283,8 +283,10 @@ Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). A manual smoke
 
 ## Support
 
-gmail-tui is free and open source. If it saves you time, you can
-[buy me a coffee on Ko-fi](https://ko-fi.com/andreasignorile).
+gmail-tui is a one-person project: I'm Andrea, an independent developer, and I
+build it in my free time. It's free and open source, and it stays that way — if
+it saves you time or you just like using it, a coffee on
+[Ko-fi](https://ko-fi.com/andreasignorile) is the best way to say keep going.
 
 ## License
 
