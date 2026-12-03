@@ -7,17 +7,33 @@
 #
 #   ./scripts/npm-publish.sh             assemble into dist/npm + npm pack --dry-run
 #   ./scripts/npm-publish.sh --publish   also publish (requires npm auth;
-#                                        platform packages first)
+#                                        platform packages first; a package
+#                                        whose version is already on npm is
+#                                        skipped, so a failed job can be re-run)
+#   ./scripts/npm-publish.sh --version X.Y.Z   use X.Y.Z instead of the git tag
+#                                        (scripts/release.sh uses it before the
+#                                        tag exists)
 #
-# The version comes from `git describe --tags` (strip the leading v); in CI
-# the release workflow runs on the tag, so it matches the goreleaser version.
+# By default the version comes from `git describe --tags` (strip the leading v);
+# in CI the release workflow runs on the tag, so it matches the goreleaser version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PUBLISH=0
-[[ "${1:-}" == "--publish" ]] && PUBLISH=1
+VERSION=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --publish) PUBLISH=1; shift ;;
+    --version)
+      [[ -n "${2:-}" ]] || { echo "npm-publish: --version needs X.Y.Z" >&2; exit 1; }
+      VERSION="$2"; shift 2 ;;
+    *) echo "npm-publish: unknown argument '$1'" >&2; exit 1 ;;
+  esac
+done
 
-VERSION="$(git describe --tags --exact-match 2>/dev/null || git describe --tags 2>/dev/null || echo '')"
+if [[ -z "$VERSION" ]]; then
+  VERSION="$(git describe --tags --exact-match 2>/dev/null || git describe --tags 2>/dev/null || echo '')"
+fi
 VERSION="${VERSION#v}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
   echo "npm-publish: need an exact vX.Y.Z tag (got: '${VERSION:-none}')" >&2; exit 1; }
@@ -97,6 +113,12 @@ done
 if [[ "$PUBLISH" -eq 1 ]]; then
   echo "== publish =="
   for d in "$OUT"/gmail-tui-* "$OUT"/gmail-tui; do
+    name="$(basename "$d")"
+    # Idempotent: npm refuses to republish a version (EPUBLISHCONFLICT).
+    if npm view "${name}@${VERSION}" version >/dev/null 2>&1; then
+      echo "${name}@${VERSION} already on npm, skipped"
+      continue
+    fi
     (cd "$d" && npm publish --access public)
   done
   echo "published gmail-tui ${VERSION} (+${#PLATFORMS[@]} platform packages)"
