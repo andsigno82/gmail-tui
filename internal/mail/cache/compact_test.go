@@ -16,14 +16,17 @@ func TestCloseCompactsBloatedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.db.NoSync = true
-	for i := uint32(1); i <= 10; i++ {
+	// 20 MiB su un file da 32 MiB: ben oltre la soglia del 50%. Con 10 MiB le pagine
+	// libere erano il 49,9% del file con pagine da 4 KiB (Linux, CI rossa) e il 50,1%
+	// con pagine da 16 KiB (macOS arm64).
+	for i := uint32(1); i <= 20; i++ {
 		m := gm("Big", i, uint64(i))
 		m.BodyText = strings.Repeat("x", 1<<20)
 		if err := c.SetMessage("Big", 1, m); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := c.DropMailbox("Big"); err != nil { // 10 MiB liberati
+	if err := c.DropMailbox("Big"); err != nil { // 20 MiB liberati
 		t.Fatal(err)
 	}
 	// una scrittura piccola fa rilasciare le pagine in sospeso

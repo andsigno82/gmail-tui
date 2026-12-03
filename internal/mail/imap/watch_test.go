@@ -153,6 +153,11 @@ func TestWatchFlags(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Watch: %v", err)
 	}
+	// La STORE deve arrivare a idle registrato, come il seed degli altri test:
+	// nella finestra prima dell'idle il FETCH unilaterale si perde (vedi settleIdle;
+	// sul runner Linux il test falliva 1 volta su 3).
+	waitIdling(t, store)
+	settleIdle()
 
 	other := connectStore(t, ts) // seconda sessione: la mutazione non è auto-riferita
 	if err := other.MarkRead(t.Context(), []msg.MessageID{msg.NewID("INBOX", uid)}, true); err != nil {
