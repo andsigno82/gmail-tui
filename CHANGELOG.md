@@ -6,10 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Added
 
 - **Install script** — `curl -fsSL https://raw.githubusercontent.com/andsigno82/gmail-tui/main/install.sh | sh` installs the release binary on macOS and Linux (amd64, arm64) into `~/.local/bin`, after checking it against `checksums.txt`. `GMAIL_TUI_VERSION` and `GMAIL_TUI_INSTALL_DIR` override version and directory.
 - **Scoop bucket** — Windows install with `scoop bucket add gmail-tui https://github.com/andsigno82/scoop-gmail-tui` and `scoop install gmail-tui/gmail-tui`; the release workflow updates the manifest.
+- **Support link** — Ko-fi sponsorship: `FUNDING.yml` (GitHub Sponsor button), a Support section and badge in the README, a Sponsor button and footer link on the landing page.
 
 ### Changed
 
@@ -114,6 +117,7 @@ Initial release: a complete terminal Gmail client built on the Charm stack — I
 - **Credentials never in config or logs** — the App Password lives only in the system keychain or the `GMAIL_APP_PASSWORD` env var; it is never written to `config.toml` and never logged, and keychain-related errors are masked so the secret cannot leak through them.
 - **Encrypted transport only** — IMAP over implicit TLS (`imap.gmail.com:993`) and SMTP over STARTTLS (`smtp.gmail.com:587`), the fixed Gmail preset.
 
-[Unreleased]: https://github.com/andsigno82/gmail-tui/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/andsigno82/gmail-tui/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/andsigno82/gmail-tui/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andsigno82/gmail-tui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/andsigno82/gmail-tui/releases/tag/v0.1.0
