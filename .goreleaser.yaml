@@ -73,12 +73,36 @@ homebrew_casks:
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gmail-tui"]
           end
 
+# Scoop manifest → github.com/andsigno82/scoop-gmail-tui (gmail-tui.json in the
+# root: `scoop bucket list` counts only root manifests). Same PAT as the tap:
+# TAP_GITHUB_TOKEN needs contents:write on the bucket repo too.
+# Users install with:  scoop bucket add gmail-tui https://github.com/andsigno82/scoop-gmail-tui
+#                      scoop install gmail-tui/gmail-tui
+scoops:
+  - repository:
+      owner: andsigno82
+      name: scoop-gmail-tui
+      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
+    homepage: "https://github.com/andsigno82/gmail-tui"
+    description: "A Gmail client for your terminal, built with Charm."
+    license: MIT
+    skip_upload: auto
+
 release:
-  footer: >-
+  footer: |
     ## Install
 
-    Download the archive for your platform, or install with Go:
+    ```sh
+    # macOS / Linux
+    brew install andsigno82/gmail-tui/gmail-tui
+    curl -fsSL https://raw.githubusercontent.com/andsigno82/gmail-tui/main/install.sh | sh
 
+    # any OS with Node.js
+    npm install -g gmail-tui        # or: npx gmail-tui
+
+    # Windows
+    scoop bucket add gmail-tui https://github.com/andsigno82/scoop-gmail-tui
+    scoop install gmail-tui/gmail-tui
     ```
-    go install github.com/andsigno82/gmail-tui/cmd/gmail-tui@{{ .Tag }}
-    ```
+
+    Or download the archive for your platform below (`checksums.txt` has the SHA-256 sums).

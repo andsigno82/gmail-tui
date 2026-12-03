@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Install script** — `curl -fsSL https://raw.githubusercontent.com/andsigno82/gmail-tui/main/install.sh | sh` installs the release binary on macOS and Linux (amd64, arm64) into `~/.local/bin`, after checking it against `checksums.txt`. `GMAIL_TUI_VERSION` and `GMAIL_TUI_INSTALL_DIR` override version and directory.
+- **Scoop bucket** — Windows install with `scoop bucket add gmail-tui https://github.com/andsigno82/scoop-gmail-tui` and `scoop install gmail-tui/gmail-tui`; the release workflow updates the manifest.
+
+### Changed
+
+- The release notes list every install method (Homebrew, install script, npm, Scoop), no longer only `go install`.
+- The npm publish step skips packages whose version is already on npm, so a release job that failed halfway can be re-run.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

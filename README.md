@@ -28,7 +28,9 @@ Inbox, threads, search, compose/reply/forward with attachments, labels, themes a
 ```sh
 # 1. Install (any one of)
 brew install andsigno82/gmail-tui/gmail-tui
+curl -fsSL https://raw.githubusercontent.com/andsigno82/gmail-tui/main/install.sh | sh   # macOS/Linux, no package manager
 npm install -g gmail-tui                                          # or: npx gmail-tui
+scoop bucket add gmail-tui https://github.com/andsigno82/scoop-gmail-tui && scoop install gmail-tui/gmail-tui   # Windows
 go install github.com/andsigno82/gmail-tui/cmd/gmail-tui@latest
 git clone https://github.com/andsigno82/gmail-tui && cd gmail-tui && go build ./cmd/gmail-tui
 
