@@ -5,8 +5,8 @@ terminal, written in Go with the Charm v2 stack (bubbletea/bubbles/lipgloss),
 talking IMAP/SMTP with an App Password (no OAuth, no Google Cloud project).
 
 Human-facing docs: [README.md](README.md) (usage, keymap, CLI),
-[CONTRIBUTING.md](CONTRIBUTING.md) (dev setup, rules), [ROADMAP.md](ROADMAP.md),
-[SECURITY.md](SECURITY.md). Design spec and implementation plans:
+[CONTRIBUTING.md](CONTRIBUTING.md) (dev setup, rules), [RELEASING.md](RELEASING.md)
+(release procedure), [ROADMAP.md](ROADMAP.md), [SECURITY.md](SECURITY.md). Design spec and implementation plans:
 `docs/superpowers/specs/` and `docs/superpowers/plans/`.
 
 ## Commands
