@@ -327,6 +327,16 @@
     <p style="color: var(--muted);">Mouse works too: wheel scrolls, click selects, double-click opens, links open in the browser. Composer: <code>Tab</code> between fields, <code>Ctrl+E</code> Cc/Bcc, <code>Ctrl+S</code> send, <code>Esc</code> save to Drafts. <a href="https://github.com/andsigno82/gmail-tui#keymap">Full keymap in the README</a>.</p>
   </section>
 
+  <section id="releases">
+    <h2>How releases are made</h2>
+    <p style="color: var(--muted); margin-top: 0;">Every release is built by GitHub Actions from a tagged commit, never on a laptop: static binaries for macOS, Linux and Windows, published to GitHub Releases, Homebrew, Scoop and npm in one run. Archives come with <code>checksums.txt</code> (verified by <code>install.sh</code>) and the npm packages carry a signed provenance statement that links them to the workflow run that built them. For maintainers, a release is two commands:</p>
+    <div class="term">
+      <div class="line"><span class="prompt">$</span><span class="cmd">scripts/release.sh minor</span> <span class="comment"># checks, CHANGELOG entry, release commit and tag (nothing pushed)</span></div>
+      <div class="line"><span class="prompt">$</span><span class="cmd">git push origin main v0.4.0</span> <span class="comment"># the tag push publishes everywhere</span></div>
+    </div>
+    <p style="color: var(--muted);">Checklist, credentials and troubleshooting: <a href="https://github.com/andsigno82/gmail-tui/blob/main/RELEASING.md">RELEASING.md</a>. Changes per version: <a href="https://github.com/andsigno82/gmail-tui/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  </section>
+
   <section id="support">
     <h2>Support</h2>
     <div class="support-box">
@@ -343,6 +353,7 @@
       MIT — <a href="https://github.com/andsigno82/gmail-tui">github.com/andsigno82/gmail-tui</a>
       · <a href="https://github.com/andsigno82/gmail-tui/blob/main/ROADMAP.md">Roadmap</a>
       · <a href="https://github.com/andsigno82/gmail-tui/blob/main/CONTRIBUTING.md">Contributing</a>
+      · <a href="https://github.com/andsigno82/gmail-tui/blob/main/RELEASING.md">Releasing</a>
       · <a href="https://ko-fi.com/andreasignorile">Support on Ko-fi</a>
     </p>
   </div>
