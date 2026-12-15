@@ -144,13 +144,18 @@ app actually shows; status messages are quoted verbatim (UI strings are Italian)
 - [ ] Spam and Trash messages are absent from a conversation opened from the Inbox, and present when it is opened from Trash.
 - [ ] Do not paste real addresses, subjects or bodies into the repo: redact any transcript before using it as a fixture (plan Task 13, point 5).
 
-## MCP server (Piano 14) — real account only
+## MCP server (Piani 14/17) — real account only
 
 - [ ] `claude mcp add gmail-tui -- /path/to/gmail-tui mcp`, then in Claude Code `list_folders` shows the Gmail folders and labels with their roles.
 - [ ] `search_messages` with `older_than:30d` returns the same conversations as Gmail web for the same query: one row each, with `thread_id` and `count`. When `has_more` is true, `next_offset` pages through the results without gaps or repeats.
 - [ ] `read_thread` with a `thread_id` from a search result returns the messages in date order with their bodies, and they stay unread in Gmail web.
 - [ ] `read_message` shows `gmail_id`, `thread_id` and the user labels as Gmail shows them.
 - [ ] A query with a newline or an over-long text is refused by the tool; no request reaches Gmail.
+- [ ] `read_message` on a message with attachments shows `attachment_index` values starting at 0; `read_thread` shows the same shape.
+- [ ] `download_attachment` for one PDF writes a new file under `~/Downloads/gmail-tui`: directory `drwx------`, file `-rw-------`, generated timestamp/random name, exact contents. The result has path/metadata only, no bytes or base64.
+- [ ] Repeating the same download creates a second file and leaves the first unchanged; the message stays unread in Gmail web.
+- [ ] `prompts/list` exposes `draft_github_issue`; verify how the client surfaces MCP prompts. In Devin, use a new session: protocol support alone does not prove the prompt is usable in the UI/session flow.
+- [ ] `draft_github_issue` returns instructions only: it does not read the mailbox by itself and creates no GitHub issue. The normal smoke test stops at the complete draft; create a real issue only after explicit confirmation, in the correct project repository (use a disposable private repository for an end-to-end test).
 - [ ] The App Password does not appear in the client logs nor in any tool result.
 - [ ] Do not paste real addresses, subjects or bodies into the repo: redact any transcript first.
 

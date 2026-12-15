@@ -86,10 +86,12 @@ but is not in a release yet.
 - **Desktop notifications** — when new mail arrives in INBOX, the
   `notify_command` from the config runs once per batch; sender, subject and
   count reach it as environment variables, never through a shell.
-- **MCP server, read-only** — `gmail-tui mcp` serves `list_folders`,
-  `list_recent`, `search_messages`, `read_message` and `read_thread` over
-  stdio for AI agents. No tool sends, drafts or modifies anything, and every
-  result wraps the email content in untrusted-content markers.
+- **MCP server, mailbox read-only** — `gmail-tui mcp` serves `list_folders`,
+  `list_recent`, `search_messages`, `read_message`, `read_thread` and
+  `download_attachment` over stdio for AI agents, plus the `draft_github_issue`
+  prompt. No tool sends, drafts or modifies the mailbox; downloads are confined
+  to `~/Downloads/gmail-tui`, and every result wraps email content in
+  untrusted-content markers.
 - **Rich rendering and layout** — the HTML body is drawn as blocks: buttons,
   tables, quotes, lists and attachment chips. A link whose text shows another
   domain gets a warning and asks before opening. Floating windows with a

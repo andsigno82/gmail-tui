@@ -105,6 +105,10 @@ func (f *guardFake) ApplyLabel(context.Context, []msg.MessageID, string, bool) e
 	f.hit("ApplyLabel")
 	return nil
 }
+func (f *guardFake) FetchAttachment(context.Context, msg.MessageID, int) (msg.Attachment, []byte, error) {
+	f.hit("FetchAttachment")
+	return msg.Attachment{}, nil, nil
+}
 func (f *guardFake) SaveAttachment(context.Context, msg.MessageID, int, string) error {
 	f.hit("SaveAttachment")
 	return nil
@@ -177,18 +181,19 @@ func guardIDOps(id msg.MessageID) map[string]func(MailStore) error {
 	ctx := context.Background()
 	ids := []msg.MessageID{id}
 	return map[string]func(MailStore) error{
-		"FetchMessage":   func(s MailStore) error { _, err := s.FetchMessage(ctx, id); return err },
-		"MarkRead":       func(s MailStore) error { return s.MarkRead(ctx, ids, true) },
-		"Archive":        func(s MailStore) error { return s.Archive(ctx, ids) },
-		"Star":           func(s MailStore) error { return s.Star(ctx, ids, true) },
-		"ApplyLabel":     func(s MailStore) error { return s.ApplyLabel(ctx, ids, "L", true) },
-		"SaveAttachment": func(s MailStore) error { return s.SaveAttachment(ctx, id, 0, "/tmp/x") },
-		"Trash":          func(s MailStore) error { _, err := s.Trash(ctx, ids); return err },
-		"Restore":        func(s MailStore) error { _, err := s.Restore(ctx, ids, "INBOX"); return err },
-		"AllMailIDs":     func(s MailStore) error { _, err := s.AllMailIDs(ctx, ids); return err },
-		"ModifyLabels":   func(s MailStore) error { return s.ModifyLabels(ctx, ids, []string{"L"}, nil) },
-		"DeleteDraft":    func(s MailStore) error { return s.DeleteDraft(ctx, ids) },
-		"SaveDraft":      func(s MailStore) error { _, err := s.SaveDraft(ctx, []byte("x"), ids); return err },
+		"FetchMessage":    func(s MailStore) error { _, err := s.FetchMessage(ctx, id); return err },
+		"FetchAttachment": func(s MailStore) error { _, _, err := s.FetchAttachment(ctx, id, 0); return err },
+		"MarkRead":        func(s MailStore) error { return s.MarkRead(ctx, ids, true) },
+		"Archive":         func(s MailStore) error { return s.Archive(ctx, ids) },
+		"Star":            func(s MailStore) error { return s.Star(ctx, ids, true) },
+		"ApplyLabel":      func(s MailStore) error { return s.ApplyLabel(ctx, ids, "L", true) },
+		"SaveAttachment":  func(s MailStore) error { return s.SaveAttachment(ctx, id, 0, "/tmp/x") },
+		"Trash":           func(s MailStore) error { _, err := s.Trash(ctx, ids); return err },
+		"Restore":         func(s MailStore) error { _, err := s.Restore(ctx, ids, "INBOX"); return err },
+		"AllMailIDs":      func(s MailStore) error { _, err := s.AllMailIDs(ctx, ids); return err },
+		"ModifyLabels":    func(s MailStore) error { return s.ModifyLabels(ctx, ids, []string{"L"}, nil) },
+		"DeleteDraft":     func(s MailStore) error { return s.DeleteDraft(ctx, ids) },
+		"SaveDraft":       func(s MailStore) error { _, err := s.SaveDraft(ctx, []byte("x"), ids); return err },
 	}
 }
 

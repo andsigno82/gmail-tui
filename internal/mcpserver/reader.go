@@ -17,6 +17,8 @@ const (
 // Reader è il sottoinsieme in sola lettura di mail.MailStore usato dal server
 // (Piano 14, Task 2, D14). Il server non riceve mai lo store completo: non
 // può chiamare Send, Archive, Trash, MarkRead, Star, ApplyLabel, SaveAttachment.
+// FetchAttachment è una lettura della mailbox: la scrittura del file locale è
+// interamente nel server MCP, confinata nella download directory (Piano 17).
 // È il punto in cui il Piano 8 aggiungerà la ricerca X-GM-RAW e la conversazione.
 type Reader interface {
 	Connect(ctx context.Context) error
@@ -25,6 +27,7 @@ type Reader interface {
 	ListConversations(ctx context.Context, q msg.Query, pg mail.Page) ([]mail.Conversation, error)
 	ThreadMessages(ctx context.Context, threadID uint64) ([]msg.MessageRef, error)
 	FetchMessage(ctx context.Context, id msg.MessageID) (*msg.Message, error)
+	FetchAttachment(ctx context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error)
 }
 
 // normalizePage applica i default e i tetti di M5 a offset e limit.

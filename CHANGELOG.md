@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **MCP attachment downloads** — `read_message` and `read_thread` expose a zero-based `attachment_index`; `download_attachment` writes one attachment to `~/Downloads/gmail-tui` with a generated non-overwriting name, mode 0600 and a 50 MiB decoded cap. Attachment bytes are never returned inline and the mailbox stays read-only.
+- **MCP GitHub issue prompt** — `draft_github_issue` guides agents through mail reading, repository identification, redaction, explicit draft confirmation and external `gh issue create`. gmail-tui does not become a GitHub client.
+
+### Security
+
+- **`golang.org/x/net` v0.64.0** — fixes GO-2026-7051 (excessive CPU consumption in IDNA processing), reachable through link host normalization.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

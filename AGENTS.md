@@ -16,8 +16,8 @@ Setup, quality gates, commit style and PR rules: see
 must stay clean. Run without credentials: `go run ./cmd/gmail-tui` → wizard →
 `s` = demo mode.
 
-Toolchain: `go 1.26.0` floor (required by `charm.land/*/v2`), `toolchain go1.27.4`
-(pinned for a govulncheck-clean stdlib). CI uses Go 1.27.
+Toolchain: `go 1.26.0` floor (required by `charm.land/*/v2`), `toolchain go1.27.5`
+(pinned for a govulncheck-clean stdlib). CI uses Go 1.27.5.
 
 ## Layout
 
@@ -28,7 +28,7 @@ internal/ui/          view components: inbox, thread (+ ":" cmdmode), composer, 
 internal/ui/render/   block renderers (buttons, tables, quotes, lists, links, attachment chips) → lines + render.Zone (Piano 15)
 internal/ui/overlay/  floating windows with shadow; internal/ui/statusline/ segmented status bar; internal/ui/foldertree/ folder tree and unread counts
 internal/mail/        MailStore interface (store.go) + in-memory Mock (mock.go)
-internal/mcpserver/   MCP server over stdio (`gmail-tui mcp`), read-only Reader, untrusted-content markers (Piano 14); never imports go-imap
+internal/mcpserver/   MCP server over stdio (`gmail-tui mcp`), mailbox-read-only Reader, confined attachment downloads, untrusted-content markers; never imports go-imap
 internal/mail/imap/   the ONLY IMAP implementation (go-imap v2), IDLE watch, idleGate; ctx-aware dial (dial.go), trace steps (steps.go)
 internal/mail/smtp/   MIME builder (text parts with Content-Transfer-Encoding) + STARTTLS sender (go-smtp)
 internal/mail/cache/  bbolt cache: message bodies (LRU, 200), folder and thread snapshots, invalidated by uidvalidity
@@ -86,9 +86,13 @@ docs/                 demo.tape (VHS) → demo.gif, smoke-checklist.md, specs/pl
    `gmail-tui fetch` cannot hang on a login the server never answers.
 8. **Bcc never appears in headers** (`internal/mail/smtp/mime.go`): it is an
    RCPT-only recipient.
-9. **The MCP server stays plain text.** `internal/mcpserver` never imports
-   `internal/msg/richtext` or `internal/ui/*` (`TestIsolamentoRenderer`), and `Reader`
-   has no `UnreadCounts` (`TestReaderSenzaUnreadCounts`).
+9. **The MCP server stays plain text and never becomes a GitHub client.**
+   `internal/mcpserver` never imports `internal/msg/richtext` or `internal/ui/*`
+   (`TestIsolamentoRenderer`), and `Reader` has no `UnreadCounts`
+   (`TestReaderSenzaUnreadCounts`). `FetchAttachment` is the mailbox read used by
+   `download_attachment`; `SaveAttachment` and every mailbox write stay out of `Reader`.
+   GitHub issue creation is external to the server: no `os/exec`, direct HTTP or GitHub
+   client in this package (`TestPackageNoGitHubClientOrProcessExecutor`).
 
 ## Testing conventions
 

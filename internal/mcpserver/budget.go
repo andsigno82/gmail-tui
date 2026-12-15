@@ -11,8 +11,8 @@ import "unicode/utf8"
 const reserveBytes = 4 * 1024
 
 // attachmentOverhead copre le chiavi, l'indentazione di MarshalIndent e la
-// dimensione (fino a 19 cifre) di un allegato: ~72 byte più le cifre.
-const attachmentOverhead = 96
+// dimensione e indice di un allegato: ~100 byte più le cifre (Piano 17).
+const attachmentOverhead = 128
 
 // recipientOverhead copre l'indentazione, la virgola e il a capo di ogni
 // destinatario nell'array JSON indentato (~6 byte).

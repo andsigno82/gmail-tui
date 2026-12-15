@@ -10,7 +10,7 @@ import (
 // fuori dal server MCP. Il Reader è read-only: il test fissa il method set con una lista
 // chiusa, così ogni metodo nuovo (di lettura o di scrittura) va dichiarato qui.
 func TestReaderMethodSetIsReadOnly(t *testing.T) {
-	want := []string{"Connect", "FetchMessage", "ListConversations", "ListMailboxes", "ListMessages", "ThreadMessages"}
+	want := []string{"Connect", "FetchAttachment", "FetchMessage", "ListConversations", "ListMailboxes", "ListMessages", "ThreadMessages"}
 	rt := reflect.TypeOf((*Reader)(nil)).Elem()
 	var got []string
 	for i := 0; i < rt.NumMethod(); i++ {

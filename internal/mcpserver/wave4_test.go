@@ -158,3 +158,18 @@ func TestGmailFieldsInListAndRead(t *testing.T) {
 		t.Fatalf("read_message = %v", dr)
 	}
 }
+
+// Piano 17, Task 4: anche i metadati degli allegati in read_thread portano il
+// pubblico attachment_index zero-based usato da download_attachment.
+func TestReadThreadAttachmentsExposeIndex(t *testing.T) {
+        m := threadMsg(1, 77, "corpo")
+        m.Attachments = []msg.Attachment{{PartIndex: 0, Filename: "doc.pdf", ContentType: "application/pdf", Size: 10}}
+        cs := connect(t, &mail.Mock{Msgs: []*msg.Message{m}}, Options{Version: "test"})
+
+        _, data := unwrap(t, call(t, cs, "read_thread", map[string]any{"thread_id": "77"}))
+        first, _ := data["messages"].([]any)[0].(map[string]any)
+        att, _ := first["attachments"].([]any)[0].(map[string]any)
+        if att["attachment_index"] != float64(0) {
+                t.Fatalf("attachment_index in read_thread = %v", att)
+        }
+}

@@ -307,3 +307,67 @@ func TestSaveAttachmentSkipsDegenerateParts(t *testing.T) {
 			got, len(got), pdfContent, len(pdfContent))
 	}
 }
+
+// Piano 17, Task 2: FetchAttachment restituisce contenuto e metadati della
+// parte senza scrivere file né segnare il messaggio come letto.
+func TestFetchAttachmentReturnsContentAndMetadata(t *testing.T) {
+        ts := startTestServer(t)
+        uid := ts.seedMultipartMail("INBOX", "Mia <mia@example.org>", "With attachment",
+                "Hello from the text part.", "doc.pdf", pdfContent, false, false)
+        store := connectStore(t, ts)
+        id := msg.NewID("INBOX", uid)
+
+        att, data, err := store.FetchAttachment(t.Context(), id, 0)
+        if err != nil {
+                t.Fatalf("FetchAttachment: %v", err)
+        }
+        if att.PartIndex != 0 || att.Filename != "doc.pdf" || att.ContentType != "application/pdf" {
+                t.Errorf("metadati = %+v", att)
+        }
+        if att.Size != int64(len(pdfContent)) {
+                t.Errorf("size = %d, attesa %d", att.Size, len(pdfContent))
+        }
+        if !bytes.Equal(data, pdfContent) {
+                t.Errorf("contenuto = %q, atteso %q", data, pdfContent)
+        }
+
+        refs, err := store.ListMessages(t.Context(), msg.Query{}, mail.Page{})
+        if err != nil {
+                t.Fatalf("ListMessages dopo FetchAttachment: %v", err)
+        }
+        if len(refs) == 0 || !refs[0].Unread {
+                t.Error("dopo FetchAttachment il messaggio deve restare unread (BODY.PEEK[])")
+        }
+}
+
+// Piano 17, Task 2: la parte degenere è saltata anche da FetchAttachment, con
+// lo stesso indice dell'allegato visto da msg.Parse.
+func TestFetchAttachmentSkipsDegenerateParts(t *testing.T) {
+        ts := startTestServer(t)
+        uid := ts.seedRaw("INBOX",
+                rawDegenerateMultipartMail("Dg <dg@example.org>", "Degenerate part", "corpo", "doc.pdf", pdfContent),
+                false, false)
+        store := connectStore(t, ts)
+
+        att, data, err := store.FetchAttachment(t.Context(), msg.NewID("INBOX", uid), 0)
+        if err != nil {
+                t.Fatalf("FetchAttachment: %v", err)
+        }
+        if att.Filename != "doc.pdf" || !bytes.Equal(data, pdfContent) {
+                t.Errorf("parte 0 = %+v/%q, atteso doc.pdf e %q", att, data, pdfContent)
+        }
+}
+
+// Piano 17, Task 2: indice fuori range o negativo errore.
+func TestFetchAttachmentOutOfRange(t *testing.T) {
+        ts := startTestServer(t)
+        uid := ts.seedMultipartMail("INBOX", "Mia <mia@example.org>", "With attachment",
+                "Hello from the text part.", "doc.pdf", pdfContent, false, false)
+        store := connectStore(t, ts)
+
+        for _, idx := range []int{-1, 1, 9} {
+                if _, _, err := store.FetchAttachment(t.Context(), msg.NewID("INBOX", uid), idx); err == nil {
+                        t.Errorf("FetchAttachment(%d): err = nil", idx)
+                }
+        }
+}
