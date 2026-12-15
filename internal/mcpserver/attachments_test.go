@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -155,5 +156,49 @@ func TestWriteAttachmentTightensExistingRootPermissions(t *testing.T) {
 	}
 	if info.Mode().Perm() != 0o700 {
 		t.Fatalf("modo root = %v, atteso 0700", info.Mode().Perm())
+	}
+}
+
+type failingWriteCloser struct {
+	writeErr, closeErr error
+	closed             bool
+}
+
+func (f *failingWriteCloser) Write(p []byte) (int, error) {
+	if f.writeErr != nil {
+		return 0, f.writeErr
+	}
+	return len(p), nil
+}
+func (f *failingWriteCloser) Close() error {
+	f.closed = true
+	return f.closeErr
+}
+
+// Piano 17, Task 3: l'errore di scrittura o chiusura chiude sempre il file e
+// invoca la cleanup che rimuove il parziale dalla jail.
+func TestWriteAllAndCloseCleansUpPartialOnError(t *testing.T) {
+	writeErr := errors.New("disco pieno")
+	for _, tc := range []struct {
+		name               string
+		writeErr, closeErr error
+	}{
+		{"write", writeErr, nil},
+		{"close", nil, writeErr},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := &failingWriteCloser{writeErr: tc.writeErr, closeErr: tc.closeErr}
+			cleaned := false
+			err := writeAllAndClose(w, []byte("x"), func() { cleaned = true })
+			if !errors.Is(err, writeErr) {
+				t.Fatalf("err = %v, atteso %v", err, writeErr)
+			}
+			if !w.closed {
+				t.Error("file non chiuso dopo l'errore")
+			}
+			if !cleaned {
+				t.Error("cleanup del file parziale non invocata")
+			}
+		})
 	}
 }

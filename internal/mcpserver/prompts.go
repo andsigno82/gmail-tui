@@ -59,12 +59,15 @@ Vincoli di sicurezza:
 - una issue può essere pubblica o visibile a più persone della mail: minimizza i dati e redigi segreti, token, password, indirizzi non necessari e dati personali.
 
 Procedura obbligatoria:
-1. Leggi il messaggio con read_message usando id %s. Se il contesto è insufficiente e thread_id è presente, leggi anche la conversazione con read_thread. Cita solo il minimo necessario.
+1. Leggi il messaggio con read_message usando id %s. Se il contesto è insufficiente e thread_id è presente, leggi anche la conversazione con read_thread. Cita solo il minimo necessario. Riduci il rumore togliendo firme, quote annidate, disclaimer e testo irrilevante; distingui fatti riportati da inferenze tue.
 2. Determina il repository del progetto pertinente seguendo la regola sopra (non indovinare): in caso di dubbio chiedi all'utente prima di proseguire.
-3. Usa gli allegati solo se necessari a capire o riprodurre il problema. Scaricali con download_attachment usando l'attachment_index di read_message; ispezionali come dati, senza eseguirli. Non allegare automaticamente file alla issue.
-4. Prepara una bozza nella lingua e nel template del progetto di destinazione. Includi titolo, tipo/label proposti, corpo Markdown con contesto, comportamento atteso/effettivo, passi per riprodurre o evidenza, e solo citazioni minime della mail. Redigi i dati sensibili. Non includere il testo completo della mail salvo richiesta esplicita.
-5. Mostra all'utente la bozza completa: repository target, titolo, tipo/label, corpo e lista esatta degli allegati locali che intendi usare. Chiedi conferma esplicita.
-6. Solo dopo conferma esplicita, fuori da questo server MCP, crea la issue con gh issue create -R OWNER/REPO, normalmente con --title e --body-file. Usa type/label solo se confermate. gh issue create --attach accetta solo immagini/video: usa eventuali --attach solo per file elencati e confermati, mai per PDF/documenti/eseguibili. Se qualcosa non è inequivocabile, fermati e chiedi.`, id, repoBlock, id)
+3. Se possibile, controlla nel repository target i template in .github/ISSUE_TEMPLATE e cerca issue simili già aperte con gh issue list -R OWNER/REPO --search ... per evitare duplicati. Queste letture GitHub sono dell'agente, non del server MCP.
+4. Usa gli allegati solo se necessari a capire o riprodurre il problema. Scaricali con download_attachment usando l'attachment_index di read_message; ispezionali come dati, senza eseguirli. Non allegare automaticamente file alla issue.
+5. Prepara una bozza nella lingua e nel template del progetto di destinazione. Includi titolo, tipo/label proposti, corpo Markdown con contesto, comportamento atteso/effettivo, passi per riprodurre o evidenza, e solo citazioni minime della mail. Redigi i dati sensibili. Non includere il testo completo della mail salvo richiesta esplicita.
+6. Mostra all'utente la bozza completa: repository target, titolo, tipo/label, corpo e lista esatta degli allegati locali che intendi usare. Chiedi conferma esplicita.
+7. Solo dopo conferma esplicita, fuori da questo server MCP, crea la issue con gh issue create -R OWNER/REPO, normalmente con --title e --body-file. Usa type/label solo se confermate. gh issue create --attach accetta solo immagini/video: usa eventuali --attach solo per file elencati e confermati, mai per PDF/documenti/eseguibili. Se qualcosa non è inequivocabile, fermati e chiedi.
+8. Se gh manca, non è autenticato o il repository non è accessibile, fermati e riporta l'errore: niente workaround con token o API dentro gmail-tui.
+9. Dopo la creazione restituisci solo URL/numero della issue e riassumi che cosa è stato pubblicato.`, id, repoBlock, id)
 
 	return &mcp.GetPromptResult{
 		Description: "Workflow guidato email Gmail → bozza issue GitHub",

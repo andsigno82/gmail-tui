@@ -112,6 +112,23 @@ func generatedAttachmentName(safe string) (string, error) {
 	return time.Now().UTC().Format("20060102T150405Z") + "-" + hex.EncodeToString(b[:]) + "-" + safe, nil
 }
 
+// writeAllAndClose scrive data, chiude sempre e invoca cleanup se scrittura o
+// chiusura falliscono. La cleanup rimuove il file parziale nella jail.
+func writeAllAndClose(w io.WriteCloser, data []byte, cleanup func()) error {
+	n, writeErr := w.Write(data)
+	closeErr := w.Close()
+	if writeErr == nil && n != len(data) {
+		writeErr = io.ErrShortWrite
+	}
+	if writeErr == nil {
+		writeErr = closeErr
+	}
+	if writeErr != nil {
+		cleanup()
+	}
+	return writeErr
+}
+
 // writeAttachment scrive data nella jail root con creazione esclusiva. Il nome
 // è generato dal server: né il client MCP né il mittente scelgono il path.
 // Errori dopo la creazione rimuovono il file parziale.
@@ -149,17 +166,8 @@ func writeAttachment(rootPath string, att msg.Attachment, data []byte) (attachme
 		return attachmentFile{}, fmt.Errorf("creazione allegato locale: %w", err)
 	}
 
-	n, writeErr := f.Write(data)
-	closeErr := f.Close()
-	if writeErr == nil && n != len(data) {
-		writeErr = io.ErrShortWrite
-	}
-	if writeErr == nil {
-		writeErr = closeErr
-	}
-	if writeErr != nil {
-		_ = root.Remove(name)
-		return attachmentFile{}, fmt.Errorf("scrittura allegato locale: %w", writeErr)
+	if err := writeAllAndClose(f, data, func() { _ = root.Remove(name) }); err != nil {
+		return attachmentFile{}, fmt.Errorf("scrittura allegato locale: %w", err)
 	}
 	return attachmentFile{
 		Path:             filepath.Join(rootPath, name),

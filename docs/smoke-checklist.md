@@ -155,7 +155,7 @@ app actually shows; status messages are quoted verbatim (UI strings are Italian)
 - [ ] `download_attachment` for one PDF writes a new file under `~/Downloads/gmail-tui`: directory `drwx------`, file `-rw-------`, generated timestamp/random name, exact contents. The result has path/metadata only, no bytes or base64.
 - [ ] Repeating the same download creates a second file and leaves the first unchanged; the message stays unread in Gmail web.
 - [ ] `prompts/list` exposes `draft_github_issue`; verify how the client surfaces MCP prompts. In Devin, use a new session: protocol support alone does not prove the prompt is usable in the UI/session flow.
-- [ ] `draft_github_issue` returns instructions only: it does not read the mailbox by itself and creates no GitHub issue. If testing end-to-end, use a disposable private repository and confirm the full draft before any `gh issue create`.
+- [ ] `draft_github_issue` returns instructions only: it does not read the mailbox by itself and creates no GitHub issue. The normal smoke test stops at the complete draft; create a real issue only after explicit confirmation, in the correct project repository (use a disposable private repository for an end-to-end test).
 - [ ] The App Password does not appear in the client logs nor in any tool result.
 - [ ] Do not paste real addresses, subjects or bodies into the repo: redact any transcript first.
 

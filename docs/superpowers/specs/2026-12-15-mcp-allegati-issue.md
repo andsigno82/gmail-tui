@@ -32,7 +32,7 @@ Nuovo tool `download_attachment(id, attachment_index)`:
 
 - legge la parte con una nuova operazione di backend `FetchAttachment`, read-only sulla mailbox;
 - non restituisce bytes nel risultato MCP;
-- scrive in `~/Downloads/gmail-tui`, creata al primo uso con modo `0700`;
+- scrive in `~/Downloads/gmail-tui`, creata al primo uso con modo `0700`; se preesiste ed è più permissiva, è riportata a `0700` dove supportato;
 - file `0600`, nome generato dal server con timestamp, random crittografico e filename sanificato;
 - scrittura confinata con `os.Root` e creazione esclusiva `O_CREATE|O_EXCL`;
 - cap 50 MiB decoded per allegato;
@@ -57,6 +57,11 @@ viene refactorizzato sopra `FetchAttachment` senza cambiare il comportamento TUI
 
 Il filtro delle parti utili oggi duplicato fra `msg.Parse` e IMAP viene fattorizzato
 in `internal/msg`, unica fonte della regola e della conversione a `msg.Attachment`.
+
+Limite residuo accettato: `FetchAttachment` materializza il raw MIME in memoria prima
+del parsing, come già faceva `SaveAttachment` della TUI. Il cap da 50 MiB impedisce
+la scrittura su disco degli allegati più grandi, ma non è ancora un cap streaming
+sulla memoria usata durante il fetch.
 
 ## Prompt mail → issue
 

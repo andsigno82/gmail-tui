@@ -81,6 +81,13 @@ func TestDraftGitHubIssuePromptContent(t *testing.T) {
 		"non indovinare",
 		"repository",
 		"redigi",
+		"firme",
+		"inferenze",
+		"issue simili",
+		"duplicati",
+		"gh issue list",
+		"non è autenticato",
+		"URL/numero",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("il prompt non contiene %q:\n%s", want, text)
