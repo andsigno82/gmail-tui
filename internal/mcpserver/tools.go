@@ -596,10 +596,14 @@ func (s *session) downloadAttachment(ctx context.Context, _ *mcp.CallToolRequest
 	if index < 0 {
 		return nil, nil, fmt.Errorf("attachment_index negativo: %d", index)
 	}
+	id := msg.MessageID(in.ID)
+	if _, _, err := id.Split(); err != nil {
+		return nil, nil, fmt.Errorf("id non valido: usa il formato MAILBOX:UID")
+	}
 	if err := s.ensure(ctx); err != nil {
 		return nil, nil, s.fail(err)
 	}
-	att, data, err := s.r.FetchAttachment(ctx, msg.MessageID(in.ID), index)
+	att, data, err := s.r.FetchAttachment(ctx, id, index)
 	if err != nil {
 		return nil, nil, s.fail(err)
 	}

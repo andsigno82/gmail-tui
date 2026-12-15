@@ -137,3 +137,18 @@ func TestDownloadAttachmentRedactsFetchSecret(t *testing.T) {
 		t.Fatalf("errore non redatto: %q", txt)
 	}
 }
+
+// Piano 17 review: un id malformato è rifiutato prima della connessione lazy,
+// come in read_message: input invalido non deve causare un round-trip IMAP.
+func TestDownloadAttachmentRejectsInvalidIDBeforeConnect(t *testing.T) {
+	cr := &countingReader{Reader: attachmentMock("doc.pdf", []byte("x"))}
+	cs := connect(t, cr, Options{Version: "test", DownloadDir: filepath.Join(t.TempDir(), "downloads")})
+
+	res := call(t, cs, "download_attachment", map[string]any{"id": "non-valido", "attachment_index": 0})
+	if !res.IsError {
+		t.Fatal("atteso IsError per id malformato")
+	}
+	if cr.connects != 0 {
+		t.Fatalf("Connect chiamate = %d, attese 0 per input invalido", cr.connects)
+	}
+}
