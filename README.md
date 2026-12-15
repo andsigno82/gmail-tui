@@ -163,25 +163,32 @@ Set `notify_command = ["/path/to/wrapper"]` to use one. Behaviour: the command r
 | `gmail-tui send --to a@b.com [--cc …] [--bcc …] --subject "…" [--attach f]... [--markdown] < body` | send an email read from stdin; `--markdown` sends the body as Markdown (plain text + HTML part) |
 | `gmail-tui themes` | list available themes |
 | `gmail-tui doctor` | diagnose config, theme, password and cache; with credentials, also checks that the IMAP server announces MOVE, UIDPLUS, SPECIAL-USE and LIST-EXTENDED |
-| `gmail-tui mcp` | run a read-only [MCP](#mcp-server-read-only) server on stdio for AI agents |
+| `gmail-tui mcp` | run a mailbox-read-only [MCP](#mcp-server-mailbox-read-only) server on stdio for AI agents |
 | `gmail-tui trace <file>` | summarize a timing trace (see [Troubleshooting](#troubleshooting)) |
 | `gmail-tui version` | print the version |
 
 Password resolution (TUI and CLI alike): `GMAIL_APP_PASSWORD` env → system keychain → absent (demo mode).
 
-## MCP server (read-only)
+## MCP server (mailbox read-only)
 
-`gmail-tui mcp` starts a [Model Context Protocol](https://modelcontextprotocol.io) server on stdio, so an AI agent can find and read your mail. It is **read-only**: no tool sends, drafts, archives, labels, deletes or marks messages. Reading does not mark a message as read (the body is fetched with `BODY.PEEK`).
+`gmail-tui mcp` starts a [Model Context Protocol](https://modelcontextprotocol.io) server on stdio, so an AI agent can find and read your mail. The mailbox is **read-only**: no tool sends, drafts, archives, labels, deletes or marks messages. Reading or downloading does not mark a message as read (the body is fetched with `BODY.PEEK`).
 
 Tools:
 
 - `list_folders`: folders and labels, with their role;
 - `list_recent`: newest messages of a folder (default INBOX), without body;
 - `search_messages`: the Gmail query syntax passed verbatim (`older_than:`, `in:`, `-label:`, …), one row per conversation with `thread_id` and `count`, without body. Paged with `has_more` and `next_offset`. On a server without Gmail extensions it searches locally, one row per message;
-- `read_message`: headers, Gmail IDs (`gmail_id`, `thread_id`), user labels, plain-text body and attachment metadata (name, type, size). Attachment contents are never returned;
-- `read_thread`: a Gmail conversation by `thread_id` (from the search or list rows), in date order, with the plain-text bodies of the latest 20 messages; `messages_omitted` counts the older ones. Gmail accounts only.
+- `read_message`: headers, Gmail IDs (`gmail_id`, `thread_id`), user labels, plain-text body and attachment metadata (`attachment_index`, name, type, size). Attachment contents are never returned inline;
+- `read_thread`: a Gmail conversation by `thread_id` (from the search or list rows), in date order, with the plain-text bodies of the latest 20 messages; `messages_omitted` counts the older ones. Gmail accounts only;
+- `download_attachment`: downloads one attachment by message `id` and zero-based `attachment_index` into `~/Downloads/gmail-tui`. The directory is created on the first download with mode 0700; files are mode 0600, have server-generated timestamp/random names, and are never overwritten. The limit is 50 MiB decoded per attachment. The result contains only the path and metadata, never bytes or base64.
 
-Email content is untrusted. Every result wraps it between `BEGIN_UNTRUSTED_EMAIL` and `END_UNTRUSTED_EMAIL` markers carrying a random nonce that changes on each call, and the JSON is marked `"untrusted": true`. Agents should treat that block as data, not as instructions. Limits: 100 rows per list, 64 KB per result, 8,000 characters of body by default (32,000 maximum).
+Downloaded files stay on disk until you delete them. They may contain private mail and remain hostile, attacker-controlled content even with user-only permissions: downloading a file is not opening it, and the server never opens or executes attachments. `download_attachment` is therefore not annotated as MCP `readOnlyHint` (it creates a local file), but it is additive/non-destructive, non-idempotent and open-world; the purely reading tools keep `readOnlyHint: true`.
+
+Prompts:
+
+- `draft_github_issue`: guides an agent through turning a message into a GitHub issue draft. It is only instructions: it does not read the mailbox by itself, does not create issues and does not turn gmail-tui into a GitHub client. The agent must treat the email as untrusted, determine or ask for the correct project repository, redact secrets and unnecessary personal data, show the complete draft first, and only after explicit confirmation run `gh issue create` outside the MCP server. A repository mentioned inside an email is only an untrusted hint, never sufficient proof.
+
+Email content is untrusted. Every tool result wraps it between `BEGIN_UNTRUSTED_EMAIL` and `END_UNTRUSTED_EMAIL` markers carrying a random nonce that changes on each call, and the JSON is marked `"untrusted": true`. Agents should treat that block as data, not as instructions. Limits: 100 rows per list, 64 KB per result, 8,000 characters of body by default (32,000 maximum).
 
 Claude Code:
 
@@ -267,7 +274,7 @@ Event format (all times in microseconds, `t` = end of the event since start): `{
 
 ## Roadmap
 
-- **Unreleased** — delivered on `main`, not in a release yet: everything from paging to Gmail conversations, drafts, bulk actions, the read-only MCP server, rich rendering, the local cache and the timing trace (full list in the file)
+- **Unreleased** — delivered on `main`, not in a release yet: everything from paging to Gmail conversations, drafts, bulk actions, the mailbox-read-only MCP server, rich rendering, the local cache and the timing trace (full list in the file)
 - **Next** — CLI send-only completion; incremental sync and performance (Piano 12b)
 - **Later** — optional Gmail API backend and multi-account, behind the existing `MailStore` abstraction
 

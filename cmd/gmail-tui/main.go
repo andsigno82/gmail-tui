@@ -62,7 +62,7 @@ func main() {
 		case "send":
 			os.Exit(runSend(os.Args[2:]))
 		case "mcp":
-			os.Exit(runMCP(os.Args[2:])) // Piano 14, Task 5: server MCP in sola lettura su stdio
+			os.Exit(runMCP(os.Args[2:])) // Piano 14, Task 5: server MCP con mailbox read-only su stdio
 		case "login":
 			// Setup guidato (Piano 4, Task 5): la TUI in modalità wizard
 			// forzata (il parsing dei flag precede ogni I/O).

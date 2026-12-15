@@ -1,7 +1,9 @@
 package mcpserver
 
 import (
+	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -56,5 +58,31 @@ func TestReadMessageTestoSempliceConHTMLRicco(t *testing.T) {
 	}
 	if strings.ContainsAny(body, "<>") || strings.Contains(body, "Conferma iscrizione") {
 		t.Errorf("corpo = %q: markup o testo dell'HTML nel risultato MCP", body)
+	}
+}
+
+// Piano 17, Task 6: il workflow issue è fuori dal server. Il package MCP non
+// deve diventare un client GitHub né un executor di processi.
+func TestPackageNoGitHubClientOrProcessExecutor(t *testing.T) {
+	forbidden := []string{
+		`"os/exec"`, "exec.Command", `"net/http"`, "api.github.com", "go-github", "githubv4",
+	}
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range forbidden {
+			if strings.Contains(string(b), bad) {
+				t.Errorf("%s contiene %q: GitHub/gh restano fuori dal server MCP", f, bad)
+			}
+		}
 	}
 }

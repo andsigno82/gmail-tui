@@ -1,4 +1,4 @@
-// Package mcpserver espone la posta in sola lettura tramite MCP su stdio
+// Package mcpserver espone la posta con mailbox read-only tramite MCP su stdio
 // (Piano 14). Ogni testo che arriva da un'email è dato non fidato: qui si
 // racchiude, si sanifica e si limita prima di uscire verso l'agente.
 package mcpserver

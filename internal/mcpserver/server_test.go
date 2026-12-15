@@ -99,3 +99,16 @@ func resultText(res *mcp.CallToolResult) string {
 	}
 	return b.String()
 }
+
+// Piano 17, Task 6: le istruzioni del server distinguono mailbox read-only e
+// scrittura locale confinata; non promettono un server che non scrive nulla.
+func TestServerInstructionsMailboxReadOnlyAndDownloadBoundary(t *testing.T) {
+	for _, want := range []string{"mailbox read-only", "~/Downloads/gmail-tui", "non crea issue"} {
+		if !strings.Contains(serverInstructions, want) {
+			t.Errorf("serverInstructions senza %q: %s", want, serverInstructions)
+		}
+	}
+	if strings.Contains(serverInstructions, "Il server non invia, non modifica e non segna come letto.") {
+		t.Error("istruzioni assolute obsolete: download_attachment crea una copia locale")
+	}
+}

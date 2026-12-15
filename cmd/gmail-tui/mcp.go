@@ -15,7 +15,7 @@ import (
 )
 
 // runMCP è il sottocomando `gmail-tui mcp` (Piano 14, Task 5): server MCP in
-// sola lettura su stdio. Stdout è il canale del protocollo: ogni diagnostica va
+// con mailbox read-only su stdio. Stdout è il canale del protocollo: ogni diagnostica va
 // su stderr. Lo store IMAP non usa cache (M4): non condivide il file bbolt con la TUI.
 func runMCP(args []string) int {
 	fs := flag.NewFlagSet("mcp", flag.ContinueOnError)
