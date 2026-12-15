@@ -54,11 +54,11 @@
 
 **Files:** `internal/mcpserver/prompts.go`, `prompts_test.go`, `server.go`.
 
-- [ ] RED: `prompts/list` contiene esattamente `draft_github_issue`.
-- [ ] RED: `id` obbligatorio; `repo` opzionale validato; newline/control chars rifiutati.
-- [ ] RED: `prompts/get` non connette/legge/scarica e non esegue rete o processi.
-- [ ] RED: testo con mail non fidata, repo da confermare/chiedere, bozza prima, `gh` esterno, niente upload automatico, redazione dati.
-- [ ] GREEN → commit `feat(mcpserver): draft GitHub issue prompt`.
+- [x] RED: `prompts/list` contiene esattamente `draft_github_issue`.
+- [x] RED: `id` obbligatorio; `repo` opzionale validato; newline/control chars rifiutati.
+- [x] RED: `prompts/get` non connette/legge/scarica e non esegue rete o processi.
+- [x] RED: testo con mail non fidata, repo da confermare/chiedere, bozza prima, `gh` esterno, niente upload automatico, redazione dati.
+- [x] GREEN → commit `feat(mcpserver): draft GitHub issue prompt`.
 
 ### Task 6: confini e documentazione
 
