@@ -75,14 +75,14 @@
 
 ### Task 7: gate finali
 
-- [ ] `go build ./...`
-- [ ] `go vet ./...`
-- [ ] `go test -race ./...`
-- [ ] `golangci-lint run ./...`
-- [ ] `govulncheck ./...`
-- [ ] `CGO_ENABLED=0 go build ./...`
-- [ ] `grep -rn "go-imap" internal --include="*.go" -l | grep -v internal/mail/imap` non stampa nulla.
-- [ ] Review indipendente del branch e correzioni.
+- [x] `go build ./...`
+- [x] `go vet ./...`
+- [x] `go test -race ./...`
+- [x] `golangci-lint run ./...`
+- [x] `govulncheck ./...`
+- [x] `CGO_ENABLED=0 go build ./...`
+- [x] `grep -rn "go-imap" internal --include="*.go" -l | grep -v internal/mail/imap` non stampa nulla.
+- [x] Review indipendente del branch e correzioni.
 
 ### Task 8: binario Devin
 
