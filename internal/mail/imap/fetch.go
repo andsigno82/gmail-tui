@@ -10,7 +10,6 @@ import (
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapclient"
-	"github.com/jhillyerd/enmime"
 
 	"github.com/andsigno82/gmail-tui/internal/mail"
 	"github.com/andsigno82/gmail-tui/internal/msg"
@@ -131,7 +130,7 @@ func (s *Store) FetchAttachment(ctx context.Context, id msg.MessageID, index int
 	if err != nil {
 		return msg.Attachment{}, nil, err
 	}
-	env, err := enmime.ReadEnvelope(bytes.NewReader(raw))
+	env, err := msg.ParseEnvelope(bytes.NewReader(raw))
 	if err != nil {
 		return msg.Attachment{}, nil, fmt.Errorf("imap fetch attachment, parse %s: %w", id, err)
 	}

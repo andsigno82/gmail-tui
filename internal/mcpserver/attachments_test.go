@@ -22,6 +22,7 @@ func TestSafeAttachmentName(t *testing.T) {
 		{"NUL", "_NUL"},
 		{"nul.txt", "_nul.txt"},
 		{"a\x00b", "a_b"},
+		{`a<>:"|?*b.txt`, "a_______b.txt"},
 	}
 	for _, tt := range tests {
 		if got := safeAttachmentName(tt.in); got != tt.want {
@@ -129,5 +130,30 @@ func TestWriteAttachmentRejectsOversize(t *testing.T) {
 	}
 	if _, err := os.Lstat(root); !os.IsNotExist(err) {
 		t.Fatalf("root creata per un allegato rifiutato: err %v", err)
+	}
+}
+
+// Piano 17 review: come la cache, una root già esistente più permissiva viene
+// riportata a 0700: anche i nomi degli allegati sono dati privati.
+func TestWriteAttachmentTightensExistingRootPermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("permessi POSIX non applicabili")
+	}
+	root := filepath.Join(t.TempDir(), "gmail-tui")
+	if err := os.Mkdir(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writeAttachment(root, msg.Attachment{Filename: "doc.pdf"}, []byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o700 {
+		t.Fatalf("modo root = %v, atteso 0700", info.Mode().Perm())
 	}
 }

@@ -1,6 +1,7 @@
 package msg
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/jhillyerd/enmime"
@@ -38,5 +39,19 @@ func TestUsefulAttachmentsSkipsDegenerateAndRenumbers(t *testing.T) {
 		if got[i].Attachment.Size != int64(len(want.content)) {
 			t.Errorf("parte %d: size = %d", i, got[i].Attachment.Size)
 		}
+	}
+}
+
+// Piano 17 review: ParseEnvelope è la porta MIME condivisa dal download e deve
+// mantenere DisableTextConversion, come Parse. Senza questa opzione enmime
+// down-converte l'HTML dentro Envelope.Text.
+func TestParseEnvelopeKeepsTextConversionDisabled(t *testing.T) {
+	raw := "Content-Type: text/html; charset=utf-8\r\n\r\n<p>testo</p>"
+	env, err := ParseEnvelope(strings.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if env.Text != "" {
+		t.Fatalf("Envelope.Text = %q: conversione automatica non disattivata", env.Text)
 	}
 }

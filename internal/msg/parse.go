@@ -16,13 +16,20 @@ import (
 // conversione html2text, con HasHTML=true.
 var parser = enmime.NewParser(enmime.DisableTextConversion(true))
 
+// ParseEnvelope legge una email MIME con il parser condiviso del package.
+// Serve anche al download degli allegati: la configurazione di conversione deve
+// restare unica (Piano 17 review).
+func ParseEnvelope(raw io.Reader) (*enmime.Envelope, error) {
+	return parser.ReadEnvelope(raw)
+}
+
 // Parse normalizza una email MIME grezza in Message.
 // Regola corpo (spec): text/plain vince; se solo HTML → HasHTML=true
 // e BodyText = conversione HTML→testo. BodyHTML invece è popolato SEMPRE
 // che il MIME contenga una parte HTML, anche con parte testuale.
 // Un allegato non decodificabile non fallisce il messaggio: viene saltato.
 func Parse(id MessageID, raw io.Reader) (*Message, error) {
-	env, err := parser.ReadEnvelope(raw)
+	env, err := ParseEnvelope(raw)
 	if err != nil {
 		return nil, fmt.Errorf("parse %s: %w", id, err)
 	}

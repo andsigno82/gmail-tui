@@ -46,7 +46,7 @@ func safeAttachmentName(name string) string {
 	var b strings.Builder
 	b.Grow(len(name))
 	for _, r := range name {
-		if r == '/' || r == '\\' || unicode.IsControl(r) || isInvisible(r) {
+		if r == '/' || r == '\\' || unicode.IsControl(r) || isInvisible(r) || strings.ContainsRune(`<>:"|?*`, r) {
 			b.WriteByte('_')
 		} else {
 			b.WriteRune(r)
@@ -91,6 +91,13 @@ func ensureDownloadRoot(root string) error {
 		return fmt.Errorf("directory download %s: symlink rifiutato", root)
 	case !info.IsDir():
 		return fmt.Errorf("directory download %s: non è una directory", root)
+	}
+	// Come per la cache (D16-A4): la jail è dati privati anche nei nomi dei file;
+	// una directory preesistente più permissiva è riportata a 0700.
+	if info.Mode().Perm()&0o077 != 0 {
+		if err := os.Chmod(root, 0o700); err != nil {
+			return fmt.Errorf("permessi directory download: %w", err)
+		}
 	}
 	return nil
 }
