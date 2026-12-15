@@ -210,7 +210,7 @@ func TestReadMessageAttachmentsMetadataOnly(t *testing.T) {
 		t.Fatalf("allegati = %d, atteso 1", len(atts))
 	}
 	att, _ := atts[0].(map[string]any)
-	if len(att) != 3 || att["filename"] != "fattura.pdf" || att["content_type"] != "application/pdf" || att["size"] != float64(1234) {
+	if len(att) != 4 || att["attachment_index"] != float64(0) || att["filename"] != "fattura.pdf" || att["content_type"] != "application/pdf" || att["size"] != float64(1234) {
 		t.Errorf("metadati allegato non attesi (o contenuto presente): %v", att)
 	}
 }

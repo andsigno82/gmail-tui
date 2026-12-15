@@ -31,9 +31,9 @@ func connect(t *testing.T, r Reader, opts Options) *mcp.ClientSession {
 	return cs
 }
 
-// Piano 14, Task 3: esattamente i quattro tool di sola lettura, tutti con
-// readOnlyHint e con la descrizione che dichiara il contenuto non fidato.
-func TestToolsListExactlyReadOnlyTools(t *testing.T) {
+// Piano 14/17: insieme chiuso dei tool e annotazioni esatte. I tool di lettura
+// hanno readOnlyHint; download_attachment dichiara la sua scrittura locale additiva.
+func TestToolsListExactSetAndAnnotations(t *testing.T) {
 	cs := connect(t, &mail.Mock{}, Options{Version: "test"})
 	res, err := cs.ListTools(t.Context(), nil)
 	if err != nil {
@@ -42,7 +42,14 @@ func TestToolsListExactlyReadOnlyTools(t *testing.T) {
 	var names []string
 	for _, tool := range res.Tools {
 		names = append(names, tool.Name)
-		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
+		if tool.Name == "download_attachment" {
+			if tool.Annotations == nil || tool.Annotations.ReadOnlyHint ||
+				tool.Annotations.DestructiveHint == nil || *tool.Annotations.DestructiveHint ||
+				tool.Annotations.IdempotentHint ||
+				tool.Annotations.OpenWorldHint == nil || !*tool.Annotations.OpenWorldHint {
+				t.Errorf("download_attachment: annotazioni = %+v", tool.Annotations)
+			}
+		} else if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
 			t.Errorf("%s: readOnlyHint mancante", tool.Name)
 		}
 		if !strings.Contains(tool.Description, "non fidato") {
@@ -50,7 +57,7 @@ func TestToolsListExactlyReadOnlyTools(t *testing.T) {
 		}
 	}
 	sort.Strings(names)
-	want := []string{"list_folders", "list_recent", "read_message", "read_thread", "search_messages"} // Wave 4: + read_thread
+	want := []string{"download_attachment", "list_folders", "list_recent", "read_message", "read_thread", "search_messages"} // Wave 4: + read_thread; Piano 17: + download_attachment
 	if strings.Join(names, ",") != strings.Join(want, ",") {
 		t.Fatalf("tool registrati = %v, attesi %v", names, want)
 	}

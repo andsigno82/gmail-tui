@@ -19,6 +19,7 @@ type Options struct {
 	Version        string        // riportata nell'Implementation MCP
 	Secrets        []string      // segreti da redigere dagli errori (la password non esce mai)
 	ConnectTimeout time.Duration // budget della connessione lazy (M3); 0 = 30 s
+	DownloadDir    string        // jail degli allegati scaricati; vuoto = ~/Downloads/gmail-tui
 }
 
 const defaultConnectTimeout = 30 * time.Second
@@ -34,6 +35,9 @@ func NewServer(r Reader, opts Options) *mcp.Server {
 	if opts.ConnectTimeout == 0 {
 		opts.ConnectTimeout = defaultConnectTimeout
 	}
+	if opts.DownloadDir == "" {
+		opts.DownloadDir = defaultDownloadDir()
+	}
 	srv := mcp.NewServer(
 		&mcp.Implementation{Name: "gmail-tui", Version: opts.Version},
 		&mcp.ServerOptions{Instructions: serverInstructions},
@@ -47,9 +51,10 @@ func NewServer(r Reader, opts Options) *mcp.Server {
 // successiva riprova. Dopo un errore dello store la connessione si considera
 // persa e la chiamata successiva riconnette (fix review 1).
 type session struct {
-	r       Reader
-	timeout time.Duration
-	secrets []string
+	r           Reader
+	timeout     time.Duration
+	secrets     []string
+	downloadDir string
 
 	mu      sync.Mutex
 	ready   bool
@@ -63,7 +68,7 @@ type connRound struct {
 }
 
 func newSession(r Reader, opts Options) *session {
-	return &session{r: r, timeout: opts.ConnectTimeout, secrets: opts.Secrets}
+	return &session{r: r, timeout: opts.ConnectTimeout, secrets: opts.Secrets, downloadDir: opts.DownloadDir}
 }
 
 // ensure garantisce la connessione. Una sola Connect alla volta: la Connect

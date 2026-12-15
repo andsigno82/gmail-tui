@@ -35,14 +35,17 @@ func TestToolNamesHaveNoWriteVerbs(t *testing.T) {
 // cambia lo stato del Mock: niente invii, niente flag, niente spostamenti.
 func TestAllToolsLeaveMailboxUntouched(t *testing.T) {
 	m := &mail.Mock{Msgs: []*msg.Message{msgAt(1, "uno", "corpo"), msgAt(2, "due", "altro")}}
+	m.Msgs[0].Attachments = []msg.Attachment{{PartIndex: 0, Filename: "doc.pdf", ContentType: "application/pdf", Size: 1}}
+	m.Raw = map[msg.MessageID]map[int][]byte{m.Msgs[0].Ref.ID: {0: []byte("x")}}
 	m.Msgs[0].Ref.Starred = false
-	cs := connect(t, m, Options{Version: "test"})
+	cs := connect(t, m, Options{Version: "test", DownloadDir: filepath.Join(t.TempDir(), "downloads")})
 
 	call(t, cs, "list_folders", nil)
 	call(t, cs, "list_recent", map[string]any{"limit": 100})
 	call(t, cs, "search_messages", map[string]any{"query": "is:unread"})
 	call(t, cs, "read_message", map[string]any{"id": "INBOX:1"})
 	call(t, cs, "read_message", map[string]any{"id": "INBOX:2", "max_chars": 5})
+	call(t, cs, "download_attachment", map[string]any{"id": "INBOX:1", "attachment_index": 0})
 
 	if len(m.Sent) != 0 {
 		t.Errorf("Sent = %d messaggi: nessun invio atteso", len(m.Sent))
@@ -72,6 +75,7 @@ func TestNoSecretInAnyToolOutput(t *testing.T) {
 		{"list_recent", nil},
 		{"search_messages", map[string]any{"query": "x"}},
 		{"read_message", map[string]any{"id": "INBOX:1"}},
+		{"download_attachment", map[string]any{"id": "INBOX:1", "attachment_index": 0}},
 	} {
 		res := call(t, cs, tc.name, tc.args)
 		if txt := resultText(res); strings.Contains(txt, secret) {

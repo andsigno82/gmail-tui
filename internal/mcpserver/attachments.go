@@ -20,6 +20,15 @@ import (
 // materializza il messaggio in memoria, quindi il MCP non accetta download più grandi.
 const maxAttachmentBytes = 50 << 20 // 50 MiB
 
+// defaultDownloadDir è la jail fissa degli allegati scaricati via MCP.
+func defaultDownloadDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return ""
+	}
+	return filepath.Join(home, "Downloads", "gmail-tui")
+}
+
 // attachmentFile descrive la copia locale scritta dal server.
 type attachmentFile struct {
 	Path             string
