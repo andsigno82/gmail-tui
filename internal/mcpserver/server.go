@@ -43,6 +43,7 @@ func NewServer(r Reader, opts Options) *mcp.Server {
 		&mcp.ServerOptions{Instructions: serverInstructions},
 	)
 	registerTools(srv, newSession(r, opts))
+	registerPrompts(srv)
 	return srv
 }
 
