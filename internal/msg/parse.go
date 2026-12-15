@@ -55,18 +55,8 @@ func Parse(id MessageID, raw io.Reader) (*Message, error) {
 	if strings.TrimSpace(env.HTML) != "" {
 		m.BodyHTML = env.HTML
 	}
-	idx := 0
-	for _, part := range env.Attachments {
-		if part.FileName == "" && part.ContentType == "application/octet-stream" && len(part.Content) == 0 {
-			continue // parte vuota/non utile
-		}
-		m.Attachments = append(m.Attachments, Attachment{
-			PartIndex:   idx,
-			Filename:    part.FileName,
-			ContentType: part.ContentType,
-			Size:        int64(len(part.Content)),
-		})
-		idx++
+	for _, part := range UsefulAttachments(env) {
+		m.Attachments = append(m.Attachments, part.Attachment)
 	}
 	return m, nil
 }
