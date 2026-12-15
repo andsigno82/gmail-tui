@@ -109,60 +109,52 @@ func (s *Store) fetchMessage(ctx context.Context, id msg.MessageID, heldGate boo
 	return m, nil
 }
 
-// SaveAttachment salva su path il contenuto dell'allegato numero part del
-// messaggio id. Scarica il messaggio grezzo con PEEK bypassando la cache (il
-// corpo potrebbe non esservi mai finito o esservi senza allegati): il
-// contenuto grezzo è parsato con enmime e la parte è scritta con 0o644.
-// part è un indice in msg.Message.Attachments: prima di indicizzare, gli
-// attachment grezzi di enmime passano dallo STESSO filtro degeneri di
-// msg.Parse (parti vuote senza nome saltate e indici rinumerati), così i
-// PartIndex prodotti dal parse selezionano qui le stesse parti.
-// part fuori range ⇒ errore.
-func (s *Store) SaveAttachment(ctx context.Context, id msg.MessageID, part int, path string) error {
+// FetchAttachment legge metadati e contenuto dell'allegato numero index del
+// messaggio id. Scarica il messaggio grezzo con PEEK bypassando la cache: è una
+// lettura della mailbox e non imposta \Seen. index è un indice in
+// msg.Message.Attachments: prima di indicizzare, gli attachment grezzi di
+// enmime passano dal filtro condiviso msg.UsefulAttachments, così gli indici
+// prodotti dal parse selezionano qui le stesse parti. index fuori range ⇒ errore.
+func (s *Store) FetchAttachment(ctx context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return msg.Attachment{}, nil, err
 	}
 	mailbox, uid, err := id.Split()
 	if err != nil {
-		return fmt.Errorf("imap save attachment: %w", err)
+		return msg.Attachment{}, nil, fmt.Errorf("imap fetch attachment: %w", err)
 	}
 
-	// Gate (fix review): il download tocca la rete — rompe l'eventuale IDLE.
+	// Gate: il download tocca la rete — rompe l'eventuale IDLE.
 	defer s.acquire(ctx)()
 
 	raw, _, _, _, err := s.fetchRaw(ctx, mailbox, imap.UID(uid))
 	if err != nil {
-		return err
+		return msg.Attachment{}, nil, err
 	}
 	env, err := enmime.ReadEnvelope(bytes.NewReader(raw))
 	if err != nil {
-		return fmt.Errorf("imap save attachment, parse %s: %w", id, err)
+		return msg.Attachment{}, nil, fmt.Errorf("imap fetch attachment, parse %s: %w", id, err)
 	}
-	atts := usefulAttachments(env)
-	if part < 0 || part >= len(atts) {
-		return fmt.Errorf("imap save attachment %s: parte %d fuori range (%d allegati)", id, part, len(atts))
+	atts := msg.UsefulAttachments(env)
+	if index < 0 || index >= len(atts) {
+		return msg.Attachment{}, nil, fmt.Errorf("imap fetch attachment %s: parte %d fuori range (%d allegati)", id, index, len(atts))
 	}
-	if err := os.WriteFile(path, atts[part].Content, 0o644); err != nil {
+	part := atts[index]
+	return part.Attachment, part.Content, nil
+}
+
+// SaveAttachment salva su path il contenuto letto da FetchAttachment. È la
+// operazione interattiva della TUI: il path è scelto dall'utente e non è un
+// confine adatto al server MCP (Piano 17).
+func (s *Store) SaveAttachment(ctx context.Context, id msg.MessageID, part int, path string) error {
+	_, data, err := s.FetchAttachment(ctx, id, part)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
 		return fmt.Errorf("imap save attachment, scrivi %s: %w", path, err)
 	}
 	return nil
-}
-
-// usefulAttachments replica il filtro di msg.Parse sugli attachment grezzi
-// di enmime (msg/parse.go): le parti degeneri — senza filename,
-// application/octet-stream e con corpo vuoto — sono saltate e gli indici
-// rinumerati. TENERE SINCRONIZZATO con il filtro di msg.Parse: i PartIndex
-// di msg.Message.Attachments valgono su questa lista, non su
-// env.Attachments.
-func usefulAttachments(env *enmime.Envelope) []*enmime.Part {
-	atts := make([]*enmime.Part, 0, len(env.Attachments))
-	for _, part := range env.Attachments {
-		if part.FileName == "" && part.ContentType == "application/octet-stream" && len(part.Content) == 0 {
-			continue // parte degenere: saltata anche da msg.Parse
-		}
-		atts = append(atts, part)
-	}
-	return atts
 }
 
 // fetchRaw seleziona mailbox e scarica il messaggio grezzo (HEADER+BODY

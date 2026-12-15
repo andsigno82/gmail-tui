@@ -113,6 +113,11 @@ type MailStore interface {
 
 	FetchMessage(ctx context.Context, id msg.MessageID) (*msg.Message, error)
 
+	// FetchAttachment legge metadati e contenuto dell'allegato con indice index
+	// in Message.Attachments (Piano 17). È una lettura della mailbox: non scrive
+	// file e non deve modificare flag o stato del messaggio.
+	FetchAttachment(ctx context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error)
+
 	// Search cerca senza paginazione; valgono la semantica e i limiti
 	// documentati su ListMessages (Label seleziona la mailbox,
 	// HasAttachment best-effort client-side, ThreadLen = 1).

@@ -160,3 +160,32 @@ func TestWrapSenzaTracciaRitornaLoStoreInterno(t *testing.T) {
 		t.Error("senza traccia Wrap non deve avvolgere")
 	}
 }
+
+// Piano 17, Task 2: FetchAttachment è tracciato solo con conteggio e byte, mai
+// nome o contenuto dell'allegato.
+func TestWrapFetchAttachmentTracciaSoloConteggi(t *testing.T) {
+        var buf bytes.Buffer
+        trace.Install(trace.New(&buf, ""))
+        defer trace.Uninstall()
+        mk := newMock()
+        id := msg.NewID("INBOX", 1)
+        mk.Msgs[0].Attachments = []msg.Attachment{{PartIndex: 0, Filename: "segreto-nome.pdf", ContentType: "application/pdf", Size: 11}}
+        mk.Raw = map[msg.MessageID]map[int][]byte{id: {0: []byte("contenuto-1")}}
+
+        att, data, err := Wrap(mk).FetchAttachment(context.Background(), id, 0)
+        if err != nil {
+                t.Fatal(err)
+        }
+        if att.Filename != "segreto-nome.pdf" || string(data) != "contenuto-1" {
+                t.Fatalf("allegato = %+v/%q", att, data)
+        }
+        ev := events(t, &buf)
+        if len(ev) != 1 || ev[0].Op != "FetchAttachment" || ev[0].N != 1 || ev[0].Bytes != len("contenuto-1") {
+                t.Fatalf("eventi = %+v", ev)
+        }
+        for _, secret := range []string{"segreto-nome", "contenuto-1"} {
+                if strings.Contains(buf.String(), secret) {
+                        t.Errorf("la traccia contiene %q", secret)
+                }
+        }
+}

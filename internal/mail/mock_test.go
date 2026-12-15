@@ -147,3 +147,24 @@ func TestErrorInjection(t *testing.T) {
 		t.Fatal("Err iniettato deve propagarsi")
 	}
 }
+
+// Piano 17, Task 2: FetchAttachment restituisce metadati e una copia dei bytes:
+// il caller non può mutare il buffer interno del Mock.
+func TestFetchAttachmentReturnsCopy(t *testing.T) {
+        m := newMock()
+        att, data, err := m.FetchAttachment(context.Background(), msg.NewID("INBOX", 2), 0)
+        if err != nil {
+                t.Fatal(err)
+        }
+        if att.Filename != "doc.pdf" || att.PartIndex != 0 || string(data) != "data" {
+                t.Fatalf("allegato = %+v/%q", att, data)
+        }
+        data[0] = 'X'
+        _, again, err := m.FetchAttachment(context.Background(), msg.NewID("INBOX", 2), 0)
+        if err != nil {
+                t.Fatal(err)
+        }
+        if string(again) != "data" {
+                t.Fatalf("il caller ha mutato il buffer interno: %q", again)
+        }
+}

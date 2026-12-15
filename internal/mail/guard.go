@@ -167,6 +167,13 @@ func (g *guard) ApplyLabel(ctx context.Context, ids []msg.MessageID, label strin
 	return g.in.ApplyLabel(ctx, ids, label, on)
 }
 
+func (g *guard) FetchAttachment(ctx context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error) {
+	if err := g.check(id); err != nil {
+		return msg.Attachment{}, nil, err
+	}
+	return g.in.FetchAttachment(ctx, id, index)
+}
+
 func (g *guard) SaveAttachment(ctx context.Context, id msg.MessageID, part int, path string) error {
 	if err := g.check(id); err != nil {
 		return err

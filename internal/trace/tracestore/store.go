@@ -248,6 +248,13 @@ func (s *store) ApplyLabel(ctx context.Context, ids []msg.MessageID, label strin
 	return err
 }
 
+func (s *store) FetchAttachment(ctx context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error) {
+	ctx, c := begin(ctx, "FetchAttachment")
+	att, data, err := s.in.FetchAttachment(ctx, id, index)
+	c.end(1, len(data), err)
+	return att, data, err
+}
+
 func (s *store) SaveAttachment(ctx context.Context, id msg.MessageID, part int, path string) error {
 	ctx, c := begin(ctx, "SaveAttachment")
 	err := s.in.SaveAttachment(ctx, id, part, path)

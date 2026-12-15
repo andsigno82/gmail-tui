@@ -209,6 +209,37 @@ func (m *Mock) ApplyLabel(_ context.Context, ids []msg.MessageID, _ string, _ bo
 	return m.fail()
 }
 
+// attachmentLocked cerca l'allegato usando i contenuti in m.Raw e, se il
+// messaggio li ha, i metadati corrispondenti. Il lock è del chiamante.
+func (m *Mock) attachmentLocked(id msg.MessageID, index int) (msg.Attachment, []byte, error) {
+	data, ok := m.Raw[id][index]
+	if !ok {
+		return msg.Attachment{}, nil, fmt.Errorf("allegato %s/%d non trovato", id, index)
+	}
+	att := msg.Attachment{PartIndex: index, Size: int64(len(data))}
+	for _, mm := range m.Msgs {
+		if mm.Ref.ID != id {
+			continue
+		}
+		for _, a := range mm.Attachments {
+			if a.PartIndex == index {
+				att = a
+			}
+		}
+	}
+	return att, append([]byte(nil), data...), nil
+}
+
+// FetchAttachment implementa MailStore con una copia difensiva dei bytes.
+func (m *Mock) FetchAttachment(_ context.Context, id msg.MessageID, index int) (msg.Attachment, []byte, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.Err != nil {
+		return msg.Attachment{}, nil, m.Err
+	}
+	return m.attachmentLocked(id, index)
+}
+
 // SaveAttachment implementa MailStore usando i contenuti in m.Raw.
 func (m *Mock) SaveAttachment(_ context.Context, id msg.MessageID, part int, path string) error {
 	m.mu.Lock()
@@ -216,9 +247,9 @@ func (m *Mock) SaveAttachment(_ context.Context, id msg.MessageID, part int, pat
 	if m.Err != nil {
 		return m.Err
 	}
-	data, ok := m.Raw[id][part]
-	if !ok {
-		return fmt.Errorf("allegato %s/%d non trovato", id, part)
+	_, data, err := m.attachmentLocked(id, part)
+	if err != nil {
+		return err
 	}
 	return os.WriteFile(path, data, 0o644)
 }
