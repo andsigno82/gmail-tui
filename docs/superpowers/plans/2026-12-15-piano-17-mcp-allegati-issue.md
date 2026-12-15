@@ -10,19 +10,19 @@
 
 **Files:** `internal/msg/parse.go` o nuovo `internal/msg/attachments.go`, test.
 
-- [ ] RED: test che una parte degenere è saltata e gli indici degli allegati utili restano quelli di `msg.Parse`.
-- [ ] Fattorizzare filtro + conversione in una sola fonte usata da `msg.Parse` e IMAP.
-- [ ] GREEN → commit `refactor(msg): share useful attachment filtering`.
+- [x] RED: test che una parte degenere è saltata e gli indici degli allegati utili restano quelli di `msg.Parse`.
+- [x] Fattorizzare filtro + conversione in una sola fonte usata da `msg.Parse` e IMAP.
+- [x] GREEN → commit `refactor(msg): share useful attachment filtering`.
 
 ### Task 2: `FetchAttachment` in MailStore
 
 **Files:** `internal/mail/store.go`, `internal/mail/mock.go`, `internal/mail/guard.go`, `internal/mail/imap/fetch.go`, `internal/trace/tracestore/store.go`, test.
 
-- [ ] RED: IMAP in-process restituisce bytes+metadati, non imposta `\Seen`, errore fuori range.
-- [ ] RED: `SaveAttachment` continua a passare i test esistenti dopo il refactor.
-- [ ] RED: Mock copia i bytes; Guard rifiuta ID non confermati; tracestore inoltra/traccia senza contenuti.
-- [ ] Implementare `FetchAttachment` e il refactor di `SaveAttachment`.
-- [ ] GREEN → commit `feat(mail): read-only FetchAttachment backend operation`.
+- [x] RED: IMAP in-process restituisce bytes+metadati, non imposta `\Seen`, errore fuori range.
+- [x] RED: `SaveAttachment` continua a passare i test esistenti dopo il refactor.
+- [x] RED: Mock copia i bytes; Guard rifiuta ID non confermati; tracestore inoltra/traccia senza contenuti.
+- [x] Implementare `FetchAttachment` e il refactor di `SaveAttachment`.
+- [x] GREEN → commit `feat(mail): read-only FetchAttachment backend operation`.
 
 ## Wave 2 — Download MCP sicuro
 
