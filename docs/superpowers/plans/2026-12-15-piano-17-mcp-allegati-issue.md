@@ -30,11 +30,11 @@
 
 **Files:** `internal/mcpserver/attachments.go`, `internal/mcpserver/attachments_test.go`.
 
-- [ ] RED: filename traversal/control/hidden/riservati sanificati; path sempre nella root.
-- [ ] RED: file `0600`, directory `0700` dove supportato; due download non si sovrascrivono.
-- [ ] RED: root symlink rifiutata; errore non lascia file parziale; payload >50 MiB rifiutato.
-- [ ] Implementare writer con `os.Root`, `O_CREATE|O_EXCL`, timestamp+random crittografico.
-- [ ] GREEN → commit `feat(mcpserver): confined attachment writer`.
+- [x] RED: filename traversal/control/hidden/riservati sanificati; path sempre nella root.
+- [x] RED: file `0600`, directory `0700` dove supportato; due download non si sovrascrivono.
+- [x] RED: root symlink rifiutata; errore non lascia file parziale; payload >50 MiB rifiutato.
+- [x] Implementare writer con `os.Root`, `O_CREATE|O_EXCL`, timestamp+random crittografico.
+- [x] GREEN → commit `feat(mcpserver): confined attachment writer`.
 
 ### Task 4: tool `download_attachment` e indice nei metadati
 
