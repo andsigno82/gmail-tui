@@ -64,12 +64,12 @@
 
 **Files:** `internal/mcpserver/server.go`, `isolamento_test.go`, `security_test.go`, `README.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `AGENTS.md`, `docs/smoke-checklist.md`.
 
-- [ ] Istruzioni server: read-only sulla mailbox; copie locali solo nella jail; niente issue/GitHub dal server.
-- [ ] Test statico: niente `os/exec`, client GitHub o `net/http` diretti in `internal/mcpserver` per il workflow issue.
-- [ ] README: tool, cap, jail, persistenza file, prompt, annotazioni e workflow.
-- [ ] SECURITY: jail nel threat model, allegati attivi, file persistenti, rischio privacy issue.
-- [ ] CHANGELOG/ROADMAP/AGENTS/smoke checklist aggiornati.
-- [ ] Commit `docs: MCP attachment downloads and GitHub issue workflow`.
+- [x] Istruzioni server: read-only sulla mailbox; copie locali solo nella jail; niente issue/GitHub dal server.
+- [x] Test statico: niente `os/exec`, client GitHub o `net/http` diretti in `internal/mcpserver` per il workflow issue.
+- [x] README: tool, cap, jail, persistenza file, prompt, annotazioni e workflow.
+- [x] SECURITY: jail nel threat model, allegati attivi, file persistenti, rischio privacy issue.
+- [x] CHANGELOG/ROADMAP/AGENTS/smoke checklist aggiornati.
+- [x] Commit `docs: MCP attachment downloads and GitHub issue workflow`.
 
 ## Wave 4 — Gate e handoff
 
