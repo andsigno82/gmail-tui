@@ -40,13 +40,13 @@
 
 **Files:** `internal/mcpserver/reader.go`, `tools.go`, `budget.go`, test di tools/budget/security/write_ops.
 
-- [ ] RED: `read_message`/`read_thread` espongono `attachment_index`; budget ≤64 KB aggiornato.
-- [ ] RED: `tools/list` contiene esattamente i 5 tool esistenti + `download_attachment`.
-- [ ] RED: download scrive nella root iniettata, non espone bytes/base64, output wrapped untrusted.
-- [ ] RED: `attachment_index` assente/negativo/fuori range non scarica il primo allegato.
-- [ ] RED: annotazioni download non-read-only/additive; altri tool invariati; mailbox invariata; segreti redatti.
-- [ ] Implementare e aggiornare method-set chiuso del `Reader`: include `FetchAttachment`, mai `SaveAttachment`.
-- [ ] GREEN → commit `feat(mcpserver): download attachments into a confined local directory`.
+- [x] RED: `read_message`/`read_thread` espongono `attachment_index`; budget ≤64 KB aggiornato.
+- [x] RED: `tools/list` contiene esattamente i 5 tool esistenti + `download_attachment`.
+- [x] RED: download scrive nella root iniettata, non espone bytes/base64, output wrapped untrusted.
+- [x] RED: `attachment_index` assente/negativo/fuori range non scarica il primo allegato.
+- [x] RED: annotazioni download non-read-only/additive; altri tool invariati; mailbox invariata; segreti redatti.
+- [x] Implementare e aggiornare method-set chiuso del `Reader`: include `FetchAttachment`, mai `SaveAttachment`.
+- [x] GREEN → commit `feat(mcpserver): download attachments into a confined local directory`.
 
 ## Wave 3 — Prompt issue e documentazione
 
